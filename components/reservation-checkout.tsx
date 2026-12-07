@@ -7,6 +7,7 @@ import { Navbar } from "@/components/navbar";
 import { Icon } from "@/components/icon";
 import { clearDemoDraft, getOrCreatePaymentExpiry, readDemoBooking, readDemoDraft, secondsUntilExpiry, writeDemoBooking, type DemoBooking } from "@/lib/demo-bookings";
 import { CheckoutSteps } from "@/components/checkout-ui";
+import { confirmSimulatedPayment } from "@/app/reservasi/actions";
 
 const rupiah = (amount: number) => `Rp${new Intl.NumberFormat("id-ID").format(amount)}`;
 const dateId = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" }).format(new Date(`${value}T12:00:00+07:00`));
@@ -134,6 +135,10 @@ export function SimulatedPayment({ bookingCode, userId }: { bookingCode: string;
     setBusy(true);
     setError("");
     try {
+      if (success) {
+        const result = await confirmSimulatedPayment({ bookingCode: booking.reservationId, amount: booking.totalPayment });
+        if (!result.ok) { setBusy(false); setError(result.error ?? "Pembayaran belum tersimpan."); return; }
+      }
       const updated: DemoBooking = success
         ? { ...booking, reservationStatus: "Dikonfirmasi", paymentStatus: "paid", paymentTimestamp: new Date().toISOString() }
         : { ...booking, reservationStatus: "Menunggu Pembayaran", paymentStatus: "failed", paymentTimestamp: null };
