@@ -344,3 +344,60 @@ nav a:hover { color: #926039; text-decoration: underline; text-underline-offset:
 @media (max-width: 639px) { .section-pad { padding-block: 56px; } .shell { width: calc(100% - 36px); } .hero { padding-top: 36px; } .hero-visual { padding-left: 0; } .hero-image { border-radius: 70px 12px 12px 12px; aspect-ratio: 1.15; border-width: 4px; } .hero-stamp { width: 88px; height: 88px; right: 0; font-size: 10px; } .hero-stamp em { font-size: 12px; } .hero-note { padding: 12px; gap: 10px; font-size: 13px; } .filter-panel { padding: 16px; } .filter-chip { padding-inline: 11px; } .reset-button { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
 }
+.booking-detail-page { display:flex; min-height:100vh; flex-direction:column; background:#fcfaf6; color:#302e29; }
+.booking-detail-page .site-header { background:#fff; }
+.booking-detail-main { width:min(1388px,calc(100% - 64px)); margin:0 auto; padding:34px 0 64px; flex:1; }
+.detail-heading { display:flex; align-items:center; justify-content:space-between; gap:24px; margin:0 0 28px; }
+.detail-breadcrumb { display:flex; gap:7px; color:#81796f; font-size:13px; }
+.detail-breadcrumb a:hover { color:#896a43; text-decoration:underline; }
+.detail-heading h1 { margin-top:10px; font-size:34px; font-weight:700; letter-spacing:-.035em; line-height:1.2; }
+.detail-heading p { margin-top:8px; color:#81796f; font-size:16px; }
+.detail-heading > .booking-status { margin:0 0 0 auto; min-width:182px; }
+.booking-detail-layout { display:grid; grid-template-columns:minmax(0,1.78fr) minmax(360px,1fr); gap:24px; align-items:start; }
+.booking-detail-left,.booking-detail-right { display:grid; gap:20px; min-width:0; }
+.detail-card { padding:22px 26px; border:1px solid #deded8; border-radius:18px; background:#fff; }
+.cafe-reservation-card { display:grid; grid-template-columns:208px minmax(0,1fr); align-items:center; gap:26px; min-height:228px; }
+.cafe-reservation-card > .cafe-image { width:100%; height:181px; aspect-ratio:auto; border-radius:0; }
+.detail-cafe-copy { display:grid; gap:19px; min-width:0; }
+.detail-cafe-copy h2 { font-size:26px; font-weight:700; letter-spacing:-.025em; line-height:1.2; }
+.detail-cafe-copy > div:first-child p { margin-top:8px; color:#81796f; font-size:14px; }
+.reservation-code-panel { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 17px; border-radius:12px; background:#f5f2e9; }
+.reservation-code-panel div { display:grid; gap:2px; min-width:0; }
+.reservation-code-panel span { color:#81796f; font-size:12px; }
+.reservation-code-panel strong { color:#355346; font-size:25px; font-weight:750; letter-spacing:.01em; white-space:nowrap; }
+.reservation-code-panel button { min-width:102px; min-height:44px; padding:8px 14px; border:1px solid #deded8; border-radius:10px; background:#fff; color:#355346; font-size:14px; font-weight:700; }
+.reservation-code-panel button:hover { border-color:#355346; background:#f8faf7; }
+.visit-details h2,.detail-card-title h2,.deposit-detail-card h2 { font-size:21px; font-weight:700; letter-spacing:-.02em; }
+.visit-details dl { display:grid; gap:17px; margin-top:20px; }
+.visit-details dl > div { display:grid; grid-template-columns:minmax(180px,.78fr) minmax(0,1.55fr); gap:18px; font-size:15px; }
+.visit-details dt { color:#81796f; }
+.visit-details dd { min-width:0; }
+.detail-note { margin-top:24px; color:#81796f; font-size:12px; line-height:1.6; }
+.previsit-panel { padding:18px 26px 20px; border-radius:15px; background:#f5f2e9; }
+.previsit-panel h2 { margin-bottom:8px; font-size:18px; font-weight:700; }
+.previsit-panel p { color:#81796f; font-size:14px; line-height:1.65; }
+.previsit-panel p + p { margin-top:5px; }
+.detail-card-title { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.paid-badge { min-width:106px; padding:7px 14px; border-radius:999px; background:#e7eee5; color:#355346; font-size:12px; font-weight:700; }
+.detail-money-rows { display:grid; gap:17px; margin-top:24px; }
+.detail-money-rows > div { display:flex; align-items:baseline; justify-content:space-between; gap:14px; font-size:14px; }
+.detail-money-rows span { color:#81796f; }
+.detail-money-rows strong { flex-shrink:0; font-size:14px; font-weight:700; }
+.detail-grand-total { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:21px; padding-top:15px; border-top:1px solid #e6e3dc; }
+.detail-grand-total strong { font-size:15px; font-weight:700; }
+.detail-grand-total b { color:#355346; font-size:27px; font-weight:750; white-space:nowrap; }
+.payment-success { display:grid; gap:8px; margin-top:22px; }
+.payment-success strong { color:#355346; font-size:14px; }
+.payment-success span { color:#81796f; font-size:12px; }
+.payment-detail-card .detail-note { margin-top:12px; }
+.deposit-detail-card h2 { margin-bottom:21px; }
+.deposit-detail-card .detail-money-rows { margin-top:0; }
+.deposit-detail-card .detail-grand-total { margin-top:18px; }
+.deposit-detail-card .detail-note { margin-top:24px; }
+.detail-actions { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.detail-actions a { display:flex; min-height:44px; align-items:center; justify-content:flex-start; padding:9px 15px; border:1px solid #deded8; border-radius:10px; background:#fff; color:#355346; font-size:13px; font-weight:700; }
+.detail-actions a:hover { border-color:#355346; background:#f8faf7; }
+.detail-actions a:focus-visible,.reservation-code-panel button:focus-visible { outline:3px solid #896a43; outline-offset:3px; }
+@media(max-width:1023px) { .booking-detail-main{width:calc(100% - 40px)} .booking-detail-layout{grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:18px} .detail-card{padding:20px} .cafe-reservation-card{grid-template-columns:160px minmax(0,1fr);gap:18px} .cafe-reservation-card>.cafe-image{height:156px} .reservation-code-panel{padding:12px} .reservation-code-panel strong{font-size:20px} .reservation-code-panel button{min-width:76px} }
+@media(max-width:767px) { .booking-detail-main{width:calc(100% - 32px);padding:24px 0 40px} .detail-heading{align-items:flex-start;flex-direction:column;gap:15px;margin-bottom:20px} .detail-heading h1{font-size:28px} .detail-heading p{font-size:14px} .detail-heading>.booking-status{margin:0;min-width:0} .booking-detail-layout{grid-template-columns:1fr;gap:18px} .booking-detail-left{display:contents} .booking-detail-right{display:contents} .cafe-reservation-card{grid-row:2;grid-template-columns:120px minmax(0,1fr);gap:14px;min-height:0;padding:14px} .cafe-reservation-card>.cafe-image{height:136px} .detail-cafe-copy{gap:13px} .detail-cafe-copy h2{font-size:21px} .detail-cafe-copy>div:first-child p{margin-top:4px;font-size:12px} .reservation-code-panel{align-items:flex-start;flex-direction:column;gap:9px;padding:10px} .reservation-code-panel strong{font-size:17px} .reservation-code-panel button{width:100%;min-height:40px} .visit-details{grid-row:3} .payment-detail-card{grid-row:4} .deposit-detail-card{grid-row:5} .previsit-panel{grid-row:6} .detail-actions{grid-row:7} .visit-details dl>div{grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;font-size:13px} .visit-details h2,.detail-card-title h2,.deposit-detail-card h2{font-size:19px} .detail-grand-total b{font-size:24px} .detail-card{padding:18px} .detail-note{margin-top:20px} .previsit-panel{padding:17px 18px} .booking-footer>div{width:calc(100% - 32px);align-items:center;flex-direction:column;gap:8px} }
+@media(max-width:380px) { .cafe-reservation-card{grid-template-columns:1fr} .cafe-reservation-card>.cafe-image{height:auto;aspect-ratio:1.75} .reservation-code-panel{align-items:center;flex-direction:row} .reservation-code-panel button{width:auto;min-width:78px} }

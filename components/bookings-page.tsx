@@ -51,7 +51,7 @@ export function BookingsPage() {
             <div className="booking-deposit"><span>Deposit untuk menu di kafe</span><strong>{money(booking.deposit)}</strong></div>
           </div>
           <aside className="booking-payment"><div className="booking-total"><span>Total pembayaran</span><strong>{money(booking.total)}</strong></div>
-            {booking.status === "Menunggu Pembayaran" ? <div className="booking-actions"><Link className="button button-pay" href={`/reservasi?booking=${encodeURIComponent(booking.code)}`}>Bayar Sekarang</Link><small>Batas bayar {booking.deadline}</small></div> : <Link className="button button-detail" href={`/pengguna?detail=${encodeURIComponent(booking.code)}`}>Lihat Detail</Link>}
+            {booking.status === "Menunggu Pembayaran" ? <div className="booking-actions"><Link className="button button-pay" href={`/reservasi?booking=${encodeURIComponent(booking.code)}`}>Bayar Sekarang</Link><small>Batas bayar {booking.deadline}</small></div> : <Link className="button button-detail" href={`/pengguna/${encodeURIComponent(booking.code)}`}>Lihat Detail</Link>}
           </aside>
         </article>) : <div className="booking-empty"><h2>Belum ada pemesanan yang cocok</h2><p>Coba kata kunci lain atau pilih kategori pemesanan yang berbeda.</p></div>}
       </section>
