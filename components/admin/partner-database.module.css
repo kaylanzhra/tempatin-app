@@ -7,7 +7,7 @@
 .intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 16px; }
 .intro h1 { color: #353129; font-size: 20px; font-weight: 750; letter-spacing: -.035em; line-height: 1.2; }
 .intro p { margin-top: 6px; color: #837b71; font-size: 10px; line-height: 1.5; }
-.primaryAction { display: inline-flex; min-height: 25px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 3px; margin-top: 1px; border: 0; border-radius: 6px; background: #8d6b40; padding: 5px 9px; color: white; font-size: 9px; font-weight: 700; cursor: pointer; transition: background-color .15s ease; }
+.primaryAction { display: inline-flex; min-height: 25px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 3px; margin-top: 1px; border: 0; border-radius: 6px; background: #8d6b40; padding: 5px 9px; color: white; font-size: 9px; font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color .15s ease; }
 .primaryAction:hover { background: #755630; }
 .primaryAction svg { width: 12px; height: 12px; }
 
@@ -41,7 +41,7 @@
 .statusActive, .statusInactive { display: inline-flex; min-width: 56px; min-height: 18px; align-items: center; border-radius: 999px; padding: 3px 9px; font-size: 8px; font-weight: 700; }
 .statusActive { background: #e7efe8; color: #315448; }
 .statusInactive { background: #f0ede8; color: #746d64; }
-.editAction { border: 0; background: transparent; padding: 5px 0; color: #8d6b40; font: inherit; font-size: 8px; cursor: pointer; }
+.editAction { display: inline-block; border: 0; background: transparent; padding: 5px 0; color: #8d6b40; font: inherit; font-size: 8px; text-decoration: none; cursor: pointer; }
 .editAction:hover { text-decoration: underline; text-underline-offset: 3px; }
 .emptyState { height: 100px !important; color: #837b71 !important; text-align: center; }
 
