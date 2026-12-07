@@ -8,7 +8,7 @@ import { LogoutButton } from "@/components/auth/logout-button";
 import { AuthHeader } from "@/components/auth/auth-header";
 import { getAccountProfile, type AccountRole } from "@/lib/auth/roles";
 
-export function Navbar() {
+export function Navbar({ activeHref }: { activeHref?: string } = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [account, setAccount] = useState<{ name: string; role?: AccountRole } | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
