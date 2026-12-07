@@ -39,6 +39,10 @@ export function ReservationForm({ cafe, userId }: { cafe: CafeListing; userId: s
     }
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
     const hours = cafe.operatingHours.find((item) => item.dayOfWeek === weekday);
+    if (!hours) {
+      setMessage("Jam operasional kafe belum lengkap di database.");
+      return;
+    }
     if (hours && (hours.isClosed || !fitsHours(startTime, durationHours, hours.openTime, hours.closeTime))) {
       setMessage("Jadwal yang dipilih berada di luar jam operasional kafe.");
       return;
@@ -49,14 +53,22 @@ export function ReservationForm({ cafe, userId }: { cafe: CafeListing; userId: s
       setMessage("Informasi biaya kafe belum tersedia, jadi reservasi belum dapat dilanjutkan.");
       return;
     }
-    if (guestCount > (cafe.capacity?.reservationQuota ?? 30)) {
-      setMessage(`Jumlah orang melebihi batas demo kuota reservasi (${cafe.capacity?.reservationQuota ?? 30} orang).`);
+    if (!cafe.capacity) {
+      setMessage("Kapasitas kafe belum tersedia di database.");
+      return;
+    }
+    if (guestCount > cafe.capacity.reservationQuota) {
+      setMessage(`Jumlah orang melebihi kuota reservasi kafe (${cafe.capacity.reservationQuota} orang).`);
       return;
     }
     const initialDeposit = depositPerGuest * guestCount;
     const endTime = addHours(startTime, durationHours);
     const startAt = new Date(`${date}T${startTime}:00+07:00`);
     const endAt = new Date(startAt.getTime() + durationHours * 60 * 60 * 1000);
+    if (minutes(startTime) % 30 !== 0 || endAt.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) !== date) {
+      setMessage("Jam mulai harus berada pada kelipatan 30 menit dan kunjungan tidak boleh melewati tengah malam.");
+      return;
+    }
     const result = await createReservation({
       cafeId: cafe.id,
       startAt: startAt.toISOString(),

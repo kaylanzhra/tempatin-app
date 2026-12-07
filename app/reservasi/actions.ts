@@ -30,7 +30,7 @@ export async function createReservation(input: CreateReservationInput) {
 
   if (error) {
     console.error("Gagal menyimpan reservasi pengguna:", error.message);
-    return { ok: false, error: "Reservasi belum tersimpan. Coba lagi." };
+    return { ok: false, error: readableReservationError(error) };
   }
 
   const { data: reservation, error: lookupError } = await supabase
@@ -45,6 +45,12 @@ export async function createReservation(input: CreateReservationInput) {
   }
 
   return { ok: true, bookingCode: reservation.booking_code, reservationId: reservation.id };
+}
+
+function readableReservationError(error: { code?: string; message: string }) {
+  if (error.code === "PGRST202" || error.code === "42883") return "Fungsi create_reservation belum tersedia di Supabase. Jalankan SQL setup terbaru.";
+  if (error.code === "42501") return "Akun ini belum memiliki izin membuat reservasi di Supabase.";
+  return `Reservasi belum tersimpan: ${error.message}`;
 }
 
 export async function confirmSimulatedPayment(input: { bookingCode: string; amount: number }) {
