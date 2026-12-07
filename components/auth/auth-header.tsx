@@ -1,15 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import "./auth-header.css";
+import type { ReactNode } from "react";
 
-type AuthHeaderProps = ComponentPropsWithoutRef<"header"> & {
-  mobileNavigation?: ReactNode;
-};
-
-export function AuthHeader({ children, className = "", mobileNavigation, ...props }: AuthHeaderProps) {
+export function AuthHeader({ children }: { children?: ReactNode }) {
   return (
-    <header className={`login-header ${className}`} {...props}>
+    <header className="login-header">
       <div className="login-header-inner">
         <Link href="/" className="login-brand" aria-label="Tempat.In, beranda">
           <Image
@@ -32,7 +27,6 @@ export function AuthHeader({ children, className = "", mobileNavigation, ...prop
           </nav>
         )}
       </div>
-      {mobileNavigation}
     </header>
   );
 }
