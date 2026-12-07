@@ -26,7 +26,7 @@ async function DetailContent({ params }: Pick<PageProps<"/kafe/[id]">, "params">
   return <main className="place-detail shell"><CafeDetail cafe={cafe} /></main>;
 }
 
-function CafeDetail({ cafe }: { cafe: CafeListing }) {
+export function CafeDetail({ cafe }: { cafe: CafeListing }) {
   const today = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "Asia/Jakarta" }).format(new Date());
   const dayNumber = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].indexOf(today);
   const todayHours = cafe.operatingHours.find((hours) => hours.dayOfWeek === dayNumber);
