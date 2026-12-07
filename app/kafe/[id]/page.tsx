@@ -54,12 +54,12 @@ export function CafeDetail({ cafe }: { cafe: CafeListing }) {
       <span className={`place-open-badge ${isOpen === false ? "closed" : ""}`} aria-label={isOpen === null ? "Status jam buka belum tersedia" : isOpen ? "Kafe sedang buka" : "Kafe sedang tutup"}>{isOpen === null ? "Jam buka belum tersedia" : isOpen ? "Buka" : "Tutup"}{todayHours && !todayHours.isClosed ? ` · ${formatTime(todayHours.openTime)}–${formatTime(todayHours.closeTime)}` : ""}</span>
     </div>
 
+    <div className="place-gallery" aria-label={`Foto ${cafe.name}`}>
+      <CafeImage src={photo} name={cafe.name} hero placeholder={Boolean(cafe.isDemo) || !cafe.photoUrl} />
+    </div>
+
     <div className="place-detail-layout">
       <div className="place-detail-main">
-        <div className="place-gallery" aria-label={`Galeri foto ${cafe.name}`}>
-          <CafeImage src={photo} name={cafe.name} hero placeholder={Boolean(cafe.isDemo) || !cafe.photoUrl} />
-          <div className="place-gallery-thumbs" aria-hidden="true"><CafeImage src={photo} name={cafe.name} placeholder={Boolean(cafe.isDemo) || !cafe.photoUrl} /><CafeImage src={photo} name={cafe.name} placeholder={Boolean(cafe.isDemo) || !cafe.photoUrl} /></div>
-        </div>
         <section className="place-description"><h2>{cafe.description ? "Tentang tempat ini" : "Informasi kafe"}</h2><p>{cafe.description || "Deskripsi kafe belum tersedia."}</p></section>
         <section className="place-facilities"><h2>Fasilitas yang bikin betah</h2><ul>{facilityNames.map((name) => {
           const present = cafe.facilities.some((facility) => displayFacilityName(facility.name) === name);
