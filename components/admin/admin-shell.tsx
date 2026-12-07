@@ -37,7 +37,7 @@ function Brand() {
   );
 }
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarContent({ onNavigate, currentPath }: { onNavigate?: () => void; currentPath: string }) {
   return (
     <>
       <div className={styles.sidebarTop}>
@@ -49,7 +49,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </div>
         <nav className={styles.navigation} aria-label="Navigasi admin">
           {mainNavigation.map((item) => {
-            const active = item.href === "/admin";
+            const active = item.href === currentPath;
             return (
               <Link
                 key={item.href}
@@ -81,9 +81,15 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AdminShell({
   adminName,
+  currentPage = "Dashboard",
+  currentPath = "/admin",
+  compact = false,
   children,
 }: {
   adminName: string;
+  currentPage?: string;
+  currentPath?: string;
+  compact?: boolean;
   children: ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -131,10 +137,10 @@ export function AdminShell({
   }
 
   return (
-    <div className={styles.adminShell}>
+    <div className={`${styles.adminShell} ${compact ? styles.compactShell : ""}`}>
       <a href="#konten-utama" className="skip-link">Lewati ke konten utama</a>
       <aside className={styles.sidebar} aria-label="Menu admin">
-        <SidebarContent />
+        <SidebarContent currentPath={currentPath} />
       </aside>
 
       {menuOpen && (
@@ -154,7 +160,7 @@ export function AdminShell({
             <button ref={closeButtonRef} type="button" className={styles.drawerClose} onClick={closeMenu} aria-label="Tutup menu">
               <Icon name="close" />
             </button>
-            <SidebarContent onNavigate={closeMenu} />
+            <SidebarContent currentPath={currentPath} onNavigate={closeMenu} />
           </aside>
         </div>
       )}
@@ -172,7 +178,7 @@ export function AdminShell({
             >
               <Icon name="menu" />
             </button>
-            <p className={styles.breadcrumb}><span>Tempat.In</span><span>/</span><span>Admin</span><span>/</span><strong>Dashboard</strong></p>
+            <p className={styles.breadcrumb}><span>Tempat.In</span><span>/</span><span>Admin</span><span>/</span><strong>{currentPage}</strong></p>
           </div>
           <div className={styles.adminIdentity}>
             <span className={styles.simulationBadge}>Data simulasi</span>
