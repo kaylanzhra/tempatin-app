@@ -18,7 +18,7 @@ const mainNavigation: Array<{ label: string; href: string; icon: IconName }> = [
   { label: "Database Mitra", href: "/admin/mitra", icon: "database" },
   { label: "User & Role", href: "/admin/pengguna", icon: "users" },
   { label: "Laporan", href: "/admin/laporan", icon: "report" },
-  { label: "Log Aktivitas", href: "/admin/log-aktivitas", icon: "activity" },
+  { label: "Log Aktivitas", href: "/admin/log-aktivitas", icon: "lock" },
 ];
 
 function Brand() {
