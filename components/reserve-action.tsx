@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { getBrowserSupabaseClient } from "@/lib/supabase/browser";
 import type { CafeListing } from "@/lib/cafe-search-data";
 
@@ -18,23 +19,25 @@ function reservationUrl(cafe: CafeListing) {
 }
 
 export function ReserveAction({ cafe }: { cafe: CafeListing }) {
-  const [pending, setPending] = useState(false);
-  async function continueReservation() {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  function continueReservation() {
     if (pending) return;
-    setPending(true);
-    const supabase = getBrowserSupabaseClient();
-    const { data } = supabase ? await supabase.auth.getSession() : { data: { session: null } };
-    const path = reservationUrl(cafe);
-    if (!data.session) {
-      window.location.assign(`/login?next=${encodeURIComponent(path)}`);
-      return;
-    }
-    const { data: profile } = await supabase!.from("profiles").select("role,is_active").eq("id", data.session.user.id).maybeSingle();
-    if (profile?.role !== "pengguna" || profile.is_active !== true) {
-      window.location.assign(`/login?next=${encodeURIComponent(path)}`);
-      return;
-    }
-    window.location.assign(path);
+    startTransition(async () => {
+      const supabase = getBrowserSupabaseClient();
+      const { data } = supabase ? await supabase.auth.getSession() : { data: { session: null } };
+      const path = reservationUrl(cafe);
+      if (!data.session) {
+        router.push(`/login?next=${encodeURIComponent(path)}`);
+        return;
+      }
+      const { data: profile } = await supabase!.from("profiles").select("role,is_active").eq("id", data.session.user.id).maybeSingle();
+      if (profile?.role !== "pengguna" || profile.is_active !== true) {
+        router.push(`/login?next=${encodeURIComponent(path)}`);
+        return;
+      }
+      router.push(path);
+    });
   }
   return <button type="button" className="place-reserve-button" onClick={continueReservation} disabled={pending} aria-busy={pending}>{pending ? "Menyiapkan…" : "Reservasi"}</button>;
 }

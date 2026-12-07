@@ -22,7 +22,7 @@ export type AdminReport = {
 };
 
 export type AdminDashboardData = {
-  source: "simulation";
+  source: "simulation" | "supabase";
   metrics: DashboardMetric[];
   reservations: ReservationPoint[];
   reports: AdminReport[];

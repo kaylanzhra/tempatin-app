@@ -1,0 +1,114 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { Icon } from "@/components/icon";
+import type { AdminPartner } from "@/lib/admin/partner-data";
+import styles from "./partner-database.module.css";
+
+const PAGE_SIZE = 5;
+export function PartnerDatabase({ initialPartners, error }: { initialPartners: AdminPartner[]; error: string | null }) {
+  const [partners] = useState(initialPartners);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("Semua status");
+  const [locationFilter, setLocationFilter] = useState("Semua lokasi");
+  const [page, setPage] = useState(1);
+
+  const locations = [...new Set(["Semua lokasi", ...partners.map((partner) => partner.location.split(",")[0])])];
+
+  const filteredPartners = useMemo(() => partners.filter((partner) => {
+    const searchValue = `${partner.name} ${partner.location} ${partner.email}`.toLocaleLowerCase("id-ID");
+    const matchesQuery = searchValue.includes(query.trim().toLocaleLowerCase("id-ID"));
+    const matchesStatus = statusFilter === "Semua status" || partner.status === statusFilter;
+    const matchesLocation = locationFilter === "Semua lokasi" || partner.location.startsWith(locationFilter);
+    return matchesQuery && matchesStatus && matchesLocation;
+  }), [partners, query, statusFilter, locationFilter]);
+
+  const pageCount = Math.max(1, Math.ceil(filteredPartners.length / PAGE_SIZE));
+  const visiblePartners = filteredPartners.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const activeCount = partners.filter((partner) => partner.status === "Aktif").length;
+  const inactiveCount = partners.length - activeCount;
+
+  function updateFilter(update: () => void) {
+    update();
+    setPage(1);
+  }
+
+  return (
+    <div className={styles.content}>
+      <section className={styles.intro} aria-labelledby="partner-title">
+        <div>
+          <h1 id="partner-title">Database Mitra</h1>
+          <p>Semua mitra kafe, akun terhubung, dan status listing dalam satu tempat.</p>
+        </div>
+        <Link className={styles.primaryAction} href="/admin/mitra/tambah">
+          <Icon name="plus" /> Tambah Mitra
+        </Link>
+      </section>
+
+      <section className={styles.filters} aria-label="Cari dan filter mitra">
+        <label className={styles.searchField}>
+          <span className={styles.visuallyHidden}>Cari mitra</span>
+          <input value={query} onChange={(event) => updateFilter(() => setQuery(event.target.value))} placeholder="Cari nama kafe, lokasi, atau email mitra" />
+        </label>
+        <label>
+          <span className={styles.visuallyHidden}>Filter status listing</span>
+          <select value={statusFilter} onChange={(event) => updateFilter(() => setStatusFilter(event.target.value))}>
+            <option>Semua status</option><option>Aktif</option><option>Nonaktif</option>
+          </select>
+        </label>
+        <label>
+          <span className={styles.visuallyHidden}>Filter lokasi</span>
+          <select value={locationFilter} onChange={(event) => updateFilter(() => setLocationFilter(event.target.value))}>
+            {locations.map((location) => <option key={location}>{location}</option>)}
+          </select>
+        </label>
+      </section>
+
+      {error && <p role="alert">{error}</p>}
+      <section className={styles.metrics} aria-label="Ringkasan mitra">
+        <SummaryCard label="Total mitra" value={partners.length} description="Data dari Supabase" />
+        <SummaryCard label="Listing aktif" value={activeCount} description="Tampil di Jelajah Tempat" />
+        <SummaryCard label="Listing nonaktif" value={inactiveCount} description="Tidak menerima reservasi baru" />
+      </section>
+
+      <section className={styles.tableCard} aria-labelledby="partner-list-title">
+        <div className={styles.tableHeading}>
+          <h2 id="partner-list-title">Daftar mitra</h2>
+          <span>Menampilkan {filteredPartners.length ? visiblePartners.length : 0} dari {filteredPartners.length} mitra</span>
+        </div>
+        <div className={styles.tableScroller}>
+          <table className={styles.table}>
+            <thead><tr><th scope="col">Kafe / lokasi</th><th scope="col">Akun mitra</th><th scope="col">Kapasitas</th><th scope="col">Listing</th><th scope="col">Tindakan</th></tr></thead>
+            <tbody>
+              {visiblePartners.map((partner) => (
+                <tr key={partner.id}>
+                  <td><strong>{partner.name}</strong><small>{partner.location}</small></td>
+                  <td>{partner.email}</td>
+                  <td>{partner.capacity} kursi</td>
+                  <td><span className={partner.status === "Aktif" ? styles.statusActive : styles.statusInactive}>{partner.status}</span></td>
+                  <td><Link className={styles.editAction} href={`/admin/mitra/edit?id=${encodeURIComponent(partner.id)}`}>Edit <span aria-hidden="true">→</span></Link></td>
+                </tr>
+              ))}
+              {visiblePartners.length === 0 && <tr><td className={styles.emptyState} colSpan={5}>Mitra tidak ditemukan. Coba ubah kata pencarian atau filter.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <div className={styles.pagination}>
+          <span>Halaman {page} dari {pageCount}</span>
+          <div>
+            <button type="button" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page <= 1}>Sebelumnya</button>
+            <button type="button" onClick={() => setPage((current) => Math.min(pageCount, current + 1))} disabled={page >= pageCount}>Berikutnya</button>
+          </div>
+        </div>
+      </section>
+
+      <footer className={styles.footer}><span>© 2026 Tempat.In · Ruang Admin</span><span>Find. Book. Chill.</span></footer>
+
+    </div>
+  );
+}
+
+function SummaryCard({ label, value, description }: { label: string; value: number; description: string }) {
+  return <article className={styles.metricCard}><p>{label}</p><strong>{value}</strong><span>{description}</span></article>;
+}

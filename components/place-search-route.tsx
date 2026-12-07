@@ -51,7 +51,7 @@ export function PlaceSearchRoute() {
         Lewati ke konten utama
       </a>
       <Navbar />
-      <div id="konten">
+      <div id="konten"><div id="cari-kafe" />
         <Suspense
           fallback={
             <CafeSearchPage cafes={[]} filterOptions={[]} state="loading" />

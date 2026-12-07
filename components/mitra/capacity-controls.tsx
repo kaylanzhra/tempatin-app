@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { saveCapacityAllocation, saveWalkInCount, type CapacityFormState } from "@/app/mitra/kapasitas/actions";
 import styles from "./capacity.module.css";
 
@@ -9,11 +9,20 @@ function Feedback({ state }: { state: CapacityFormState }) {
   return <p className={state.feedback.type === "success" ? styles.success : styles.error} role={state.feedback.type === "error" ? "alert" : "status"}>{state.feedback.text}</p>;
 }
 
-export function CapacityAllocationForm({ reservationQuota: initialReservation, walkInQuota: initialWalkIn, total, updatedAt }: { reservationQuota: number; walkInQuota: number; total: number; updatedAt: string | null }) {
+type AllocationProps = { reservationQuota: number; walkInQuota: number; total: number; updatedAt: string | null };
+type WalkInProps = { occupied: number; quota: number; updatedAt: string | null };
+type FormActionProps = { state: CapacityFormState; action: (formData: FormData) => void; pending: boolean };
+
+export function CapacityAllocationForm(props: AllocationProps) {
   const [state, action, pending] = useActionState(saveCapacityAllocation, {});
+  // Refresh input state when server data changes, retaining the action's feedback.
+  const version = JSON.stringify([props.updatedAt, props.reservationQuota, props.walkInQuota, props.total]);
+  return <CapacityAllocationFields key={version} {...props} state={state} action={action} pending={pending} />;
+}
+
+function CapacityAllocationFields({ reservationQuota: initialReservation, walkInQuota: initialWalkIn, total, updatedAt, state, action, pending }: AllocationProps & FormActionProps) {
   const [reservationQuota, setReservationQuota] = useState(String(initialReservation));
   const [walkInQuota, setWalkInQuota] = useState(String(initialWalkIn));
-  useEffect(() => { setReservationQuota(String(initialReservation)); setWalkInQuota(String(initialWalkIn)); }, [updatedAt, initialReservation, initialWalkIn]);
   const numericReservation = Number(reservationQuota);
   const numericWalkIn = Number(walkInQuota);
   const valid = /^\d+$/.test(reservationQuota) && /^\d+$/.test(walkInQuota) && numericReservation + numericWalkIn === total;
@@ -34,10 +43,14 @@ export function CapacityAllocationForm({ reservationQuota: initialReservation, w
   </form>;
 }
 
-export function WalkInCountForm({ occupied: initialOccupied, quota, updatedAt }: { occupied: number; quota: number; updatedAt: string | null }) {
+export function WalkInCountForm(props: WalkInProps) {
   const [state, action, pending] = useActionState(saveWalkInCount, {});
+  const version = JSON.stringify([props.updatedAt, props.occupied, props.quota]);
+  return <WalkInCountFields key={version} {...props} state={state} action={action} pending={pending} />;
+}
+
+function WalkInCountFields({ occupied: initialOccupied, quota, updatedAt, state, action, pending }: WalkInProps & FormActionProps) {
   const [occupied, setOccupied] = useState(String(initialOccupied));
-  useEffect(() => { setOccupied(String(initialOccupied)); }, [updatedAt, initialOccupied]);
   const current = Number(occupied);
   const valid = /^\d+$/.test(occupied) && current <= quota;
   return <form action={action} className={styles.walkForm}>

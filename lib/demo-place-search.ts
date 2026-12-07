@@ -1,16 +1,16 @@
 import type { CafeFilterOption, CafeListing } from "@/lib/cafe-search-data";
 
 export const demoPlaceFilterOptions: CafeFilterOption[] = [
-  { id: "demo-wifi", key: "wifi", label: "Wi-Fi" },
-  { id: "demo-colokan", key: "colokan", label: "Colokan" },
-  { id: "demo-mushola", key: "mushola", label: "Musala" },
-  { id: "demo-smoking-area", key: "smoking-area", label: "Smoking area" },
-  { id: "demo-indoor", key: "indoor", label: "Indoor" },
-  { id: "demo-outdoor", key: "outdoor", label: "Outdoor" },
+  { id: "demo-wifi", facilityIds: ["demo-wifi"], key: "wifi", label: "Wi-Fi" },
+  { id: "demo-colokan", facilityIds: ["demo-colokan"], key: "colokan", label: "Colokan" },
+  { id: "demo-mushola", facilityIds: ["demo-mushola"], key: "musala", label: "Musala" },
+  { id: "demo-smoking-area", facilityIds: ["demo-smoking-area"], key: "smoking-area", label: "Smoking area" },
+  { id: "demo-indoor", facilityIds: ["demo-indoor"], key: "indoor", label: "Indoor" },
+  { id: "demo-outdoor", facilityIds: ["demo-outdoor"], key: "outdoor", label: "Outdoor" },
 ];
 
 const facility = Object.fromEntries(
-  demoPlaceFilterOptions.map((option) => [option.key, { id: option.id, name: option.label, iconKey: option.key }]),
+  demoPlaceFilterOptions.map((option) => [option.key, { id: option.facilityIds[0], name: option.label, iconKey: option.key }]),
 ) as Record<string, { id: string; name: string; iconKey: string }>;
 
 function makeCafe(
@@ -63,8 +63,8 @@ export function getDemoPlaceListings(): { cafes: CafeListing[]; filterOptions: C
       makeCafe("demo-kafe-nusa", "Kafe Nusa", "Jl. Raya Jatinangor", "/images/cafe-interior.svg", ["wifi", "colokan", "indoor"], 6, true, 5),
       makeCafe("demo-ruang-teduh", "Ruang Teduh", "Ciseke, Jatinangor", "/images/cafe-garden.svg", ["wifi", "colokan", "indoor", "outdoor"], 4, true, 8),
       makeCafe("demo-sudut-sore", "Sudut Sore", "Caringin, Jatinangor", "/images/cafe-interior.svg", ["wifi", "colokan", "smoking-area", "outdoor"], 2, false, 12),
-      makeCafe("demo-kopi-halaman", "Kopi Halaman", "Cikeruh, Jatinangor", "/images/cafe-garden.svg", ["wifi", "colokan", "mushola", "indoor"], 8, true, 3),
-      makeCafe("demo-titik-temu", "Titik Temu", "Sayang, Jatinangor", "/images/cafe-interior.svg", ["wifi", "colokan", "mushola", "indoor", "outdoor"], 3, true, 16),
+      makeCafe("demo-kopi-halaman", "Kopi Halaman", "Cikeruh, Jatinangor", "/images/cafe-garden.svg", ["wifi", "colokan", "musala", "indoor"], 8, true, 3),
+      makeCafe("demo-titik-temu", "Titik Temu", "Sayang, Jatinangor", "/images/cafe-interior.svg", ["wifi", "colokan", "musala", "indoor", "outdoor"], 3, true, 16),
       makeCafe("demo-sela-kopi", "Sela Kopi", "Hegarmanah, Jatinangor", "/images/cafe-garden.svg", ["wifi", "colokan", "smoking-area", "indoor"], 5, false, 22),
     ],
   };

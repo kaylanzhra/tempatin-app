@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { Navbar } from "@/components/navbar";
 import { CafeImage } from "@/components/cafe-image";
-import { Icon } from "@/components/icon";
+import { displayFacilityName } from "@/lib/cafe-facilities";
 import { ReserveAction } from "@/components/reserve-action";
 import { getActiveCafeById, type CafeListing, formatTime } from "@/lib/cafe-search-data";
 import { getDemoPlaceById } from "@/lib/demo-place-search";
@@ -38,6 +38,10 @@ function CafeDetail({ cafe }: { cafe: CafeListing }) {
   const photo = cafe.photoUrl || "/images/cafe-interior.svg";
   const scheduleDays = cafe.operatingHours;
   const openScheduleDays = scheduleDays.filter((hours) => !hours.isClosed);
+  const facilityNames = [...new Set([
+    "Wi-Fi", "Colokan", "Musala", "Indoor", "Outdoor", "Smoking area",
+    ...cafe.facilities.map((facility) => displayFacilityName(facility.name)),
+  ])];
   const firstOpenDay = openScheduleDays[0];
   const everyDayHasSameHours = scheduleDays.length === 7
     && new Set(scheduleDays.map((hours) => hours.dayOfWeek)).size === 7
@@ -57,8 +61,8 @@ function CafeDetail({ cafe }: { cafe: CafeListing }) {
           <div className="place-gallery-thumbs" aria-hidden="true"><CafeImage src={photo} name={cafe.name} placeholder={Boolean(cafe.isDemo) || !cafe.photoUrl} /><CafeImage src={photo} name={cafe.name} placeholder={Boolean(cafe.isDemo) || !cafe.photoUrl} /></div>
         </div>
         <section className="place-description"><h2>{cafe.description ? "Tentang tempat ini" : "Informasi kafe"}</h2><p>{cafe.description || "Deskripsi kafe belum tersedia."}</p></section>
-        <section className="place-facilities"><h2>Fasilitas yang bikin betah</h2><ul>{["Wi-Fi", "Colokan", "Musala", "Indoor", "Outdoor", "Smoking area"].map((name) => {
-          const present = cafe.facilities.some((facility) => facilityLabel(facility.name) === name);
+        <section className="place-facilities"><h2>Fasilitas yang bikin betah</h2><ul>{facilityNames.map((name) => {
+          const present = cafe.facilities.some((facility) => displayFacilityName(facility.name) === name);
           return <li key={name} className={present ? "available" : "unavailable"}><span aria-hidden="true">{present ? "✓" : "–"}</span>{name}{!present && <span className="sr-only"> tidak tersedia</span>}</li>;
         })}</ul></section>
         <section className="place-location"><h2>Lokasi &amp; jam buka</h2><ul className="place-hours">{scheduleDays.length ? everyDayHasSameHours && firstOpenDay ? <li><span>Setiap hari</span><span>{formatTime(firstOpenDay.openTime)}–{formatTime(firstOpenDay.closeTime)} WIB</span></li> : scheduleDays.map((hours) => <li key={hours.dayOfWeek}><span>{hari[hours.dayOfWeek] ?? "Hari tidak diketahui"}</span><span>{hours.isClosed ? "Tutup" : `${formatTime(hours.openTime)}–${formatTime(hours.closeTime)} WIB`}</span></li>) : <li>Jadwal operasional belum tersedia.</li>}</ul>{cafe.mapsUrl ? <a href={cafe.mapsUrl} target="_blank" rel="noreferrer" className="place-maps-link">Buka lokasi di Maps <span aria-hidden="true">↗</span></a> : <p className="place-subtle">Tautan Maps belum tersedia.</p>}</section>
@@ -101,17 +105,6 @@ function relativeTime(value: string) {
 }
 
 function rupiah(amount: number) { return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount); }
-function facilityLabel(name: string) {
-  const normalized = name.trim().toLocaleLowerCase("id-ID");
-  if (["wi-fi", "wifi"].includes(normalized)) return "Wi-Fi";
-  if (["stop kontak", "colokan"].includes(normalized)) return "Colokan";
-  if (["musholla", "mushola", "musala"].includes(normalized)) return "Musala";
-  if (normalized.includes("indoor")) return "Indoor";
-  if (normalized.includes("outdoor")) return "Outdoor";
-  if (["smoking area", "area merokok"].includes(normalized)) return "Smoking area";
-  return name;
-}
-
 export default function CafeDetailPage({ params }: PageProps<"/kafe/[id]">) {
   return <><Navbar /><Suspense fallback={<DetailLoading />}><DetailContent params={params} /></Suspense><footer className="place-footer"><div className="shell"><span>© 2026 Tempat.In</span><span>Find. Book. Chill.</span><span><Link href="/privasi">Privasi</Link> · <Link href="/ketentuan">Ketentuan</Link></span></div></footer></>;
 }

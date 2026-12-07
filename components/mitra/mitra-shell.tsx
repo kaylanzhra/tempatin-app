@@ -14,15 +14,17 @@ const links: Array<{ label: string; href: string; icon: IconName }> = [
   { label: "Reservasi", href: "/mitra/reservasi", icon: "mail" },
 ];
 
-function Navigation({ close, currentPage }: { close?: () => void; currentPage: "Dashboard" | "Profil Kafe" | "Kapasitas Kafe" }) {
+type MitraPage = "Dashboard" | "Profil Kafe" | "Kapasitas Kafe" | "Reservasi";
+
+function Navigation({ close, currentPage, cafeName }: { close?: () => void; currentPage: MitraPage; cafeName: string }) {
   return <>
     <div className={styles.sidebarTop}>
       <Link href="/mitra" className={styles.brand}><Image src="/images/tempatin-logo.png" alt="" width={42} height={44} /><span>Tempat.In</span></Link>
       <p className={styles.sidebarEyebrow}>Ruang Mitra</p>
-      <div className={styles.contextPanel}><strong>Kafe Anda</strong><span>Dashboard operasional</span></div>
+      <div className={styles.contextPanel}><strong>{cafeName}</strong><span>Ruang operasional mitra</span></div>
       <nav className={styles.navigation} aria-label="Navigasi mitra">
         {links.map((link) => {
-          const active = currentPage === "Dashboard" ? link.href === "/mitra" : currentPage === "Profil Kafe" ? link.href === "/mitra/profil" : link.href === "/mitra/kapasitas";
+          const active = link.label === currentPage;
           return <Link key={link.href} href={link.href} onClick={close} className={active ? styles.navItemActive : styles.navItem} aria-current={active ? "page" : undefined}><Icon name={link.icon} /><span>{link.label}</span></Link>;
         })}
       </nav>
@@ -34,12 +36,12 @@ function Navigation({ close, currentPage }: { close?: () => void; currentPage: "
   </>;
 }
 
-export function MitraShell({ cafeName, fullName, isDemo, currentPage = "Dashboard", children }: { cafeName: string; fullName: string; isDemo: boolean; currentPage?: "Dashboard" | "Profil Kafe" | "Kapasitas Kafe"; children: ReactNode }) {
+export function MitraShell({ cafeName, fullName, isDemo, currentPage = "Dashboard", children }: { cafeName: string; fullName: string; isDemo: boolean; currentPage?: MitraPage; children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return <div className={styles.shell}>
     <a href="#konten-utama" className="skip-link">Lewati ke konten utama</a>
-    <aside className={styles.sidebar} aria-label="Menu mitra"><Navigation currentPage={currentPage} /></aside>
-    {menuOpen && <div className={styles.drawerLayer}><button className={styles.backdrop} onClick={() => setMenuOpen(false)} aria-label="Tutup menu" /><aside className={styles.drawer} role="dialog" aria-modal="true" aria-label="Menu mitra"><button className={styles.close} onClick={() => setMenuOpen(false)} aria-label="Tutup menu"><Icon name="close" /></button><Navigation close={() => setMenuOpen(false)} currentPage={currentPage} /></aside></div>}
+    <aside className={styles.sidebar} aria-label="Menu mitra"><Navigation currentPage={currentPage} cafeName={cafeName} /></aside>
+    {menuOpen && <div className={styles.drawerLayer}><button className={styles.backdrop} onClick={() => setMenuOpen(false)} aria-label="Tutup menu" /><aside className={styles.drawer} role="dialog" aria-modal="true" aria-label="Menu mitra"><button className={styles.close} onClick={() => setMenuOpen(false)} aria-label="Tutup menu"><Icon name="close" /></button><Navigation close={() => setMenuOpen(false)} currentPage={currentPage} cafeName={cafeName} /></aside></div>}
     <div className={styles.pageColumn}>
       <header className={styles.header}>
         <div className={styles.headerLeft}><button className={styles.menuButton} onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-label="Buka menu mitra"><Icon name="menu" /></button><p className={styles.breadcrumb}><span>Tempat.In</span><span>/</span><span>Mitra</span><span>/</span><strong>{currentPage}</strong></p></div>

@@ -2,6 +2,7 @@ import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import { makeFilterOptions } from "@/lib/cafe-facilities";
 
 export type CafeFacility = {
   id: string;
@@ -48,9 +49,11 @@ export type CafeListing = {
 };
 
 export type CafeFilterOption = {
+  /** Representative ID for existing consumers; filtering uses every facilityIds member. */
   id: string;
   key: string;
   label: string;
+  facilityIds: string[];
 };
 
 export type CafeQueryResult<T> =
@@ -91,15 +94,6 @@ type BookingSettingsRow = {
   platform_fee_per_booking: number;
 };
 
-const filterDefinitions = [
-  { key: "wifi", label: "Wi-Fi", names: ["wi-fi", "wifi"] },
-  { key: "colokan", label: "Colokan", names: ["stop kontak", "colokan"] },
-  { key: "mushola", label: "Mushola", names: ["musholla", "mushola", "musala"] },
-  { key: "smoking-area", label: "Smoking area", names: ["smoking area", "area merokok"] },
-  { key: "indoor", label: "Indoor", names: ["tempat duduk indoor", "indoor"] },
-  { key: "outdoor", label: "Outdoor", names: ["tempat duduk outdoor", "outdoor"] },
-] as const;
-
 type TableDefinition<Row> = {
   Row: Row;
   Insert: Partial<Row>;
@@ -126,10 +120,6 @@ type PublicDatabase = {
 
 type PublicSupabaseClient = ReturnType<typeof createClient<PublicDatabase, "public">>;
 
-function normalize(value: string) {
-  return value.trim().toLocaleLowerCase("id-ID");
-}
-
 function createPublicClient(): PublicSupabaseClient | null {
   const config = getSupabaseConfig();
   if (!config) return null;
@@ -139,30 +129,25 @@ function createPublicClient(): PublicSupabaseClient | null {
   });
 }
 
-function makeFilterOptions(facilities: CafeFacility[]): CafeFilterOption[] {
-  return filterDefinitions.flatMap(({ key, label, names }) => {
-    const match = facilities.find((facility) => (names as readonly string[]).includes(normalize(facility.name)));
-    return match ? [{ id: match.id, key, label }] : [];
-  });
-}
-
 async function loadRelatedData(client: PublicSupabaseClient, cafes: CafeRow[]) {
   const ids = cafes.map(({ id }) => id);
-  if (!ids.length) return { cafes: [], filterOptions: makeFilterOptions([]) };
+  const facilityResult = await client.from("facilities").select("id,name,icon_key").eq("is_active", true).order("name");
+  if (facilityResult.error) throw new Error("Gagal mengambil master fasilitas aktif.");
+  const facilities = (facilityResult.data ?? []) as FacilityRow[];
+  const filterOptions = makeFilterOptions(facilities);
+  if (!ids.length) return { cafes: [], filterOptions };
 
-  const [facilityResult, linkResult, hourResult, capacityResult, bookingResult] = await Promise.all([
-    client.from("facilities").select("id,name,icon_key").eq("is_active", true),
+  const [linkResult, hourResult, capacityResult, bookingResult] = await Promise.all([
     client.from("cafe_facilities").select("cafe_id,facility_id").in("cafe_id", ids),
     client.from("cafe_operating_hours").select("cafe_id,day_of_week,is_closed,open_time,close_time").in("cafe_id", ids),
     client.from("cafe_capacity").select("cafe_id,total_seats,reservation_quota,walk_in_quota,walk_in_occupied,updated_at").in("cafe_id", ids),
     client.from("cafe_booking_settings").select("cafe_id,deposit_per_person,platform_fee_per_booking").in("cafe_id", ids),
   ]);
 
-  if (facilityResult.error || linkResult.error || hourResult.error || capacityResult.error) {
+  if (linkResult.error || hourResult.error || capacityResult.error) {
     throw new Error("Gagal mengambil informasi fasilitas, jam operasional, atau kapasitas kafe.");
   }
 
-  const facilities = (facilityResult.data ?? []) as FacilityRow[];
   const links = (linkResult.data ?? []) as CafeFacilityRow[];
   const hours = (hourResult.data ?? []) as OperatingHourRow[];
   const capacities = (capacityResult.data ?? []) as CapacityRow[];
@@ -222,11 +207,7 @@ async function loadRelatedData(client: PublicSupabaseClient, cafes: CafeRow[]) {
         })() : null,
       } satisfies CafeListing;
     }),
-    filterOptions: makeFilterOptions(facilities.map((facility) => ({
-      id: facility.id,
-      name: facility.name,
-      iconKey: facility.icon_key,
-    }))),
+    filterOptions,
   };
 }
 
@@ -268,16 +249,6 @@ export async function getActiveCafeById(id: string): Promise<CafeQueryResult<Caf
   } catch {
     return { status: "error" };
   }
-}
-
-export function displayFacilityName(name: string) {
-  const normalized = normalize(name);
-  if (["wi-fi", "wifi"].includes(normalized)) return "Wi-Fi";
-  if (["stop kontak", "colokan"].includes(normalized)) return "Colokan";
-  if (["musholla", "mushola", "musala"].includes(normalized)) return "Mushola";
-  if (normalized === "tempat duduk indoor") return "Indoor";
-  if (normalized === "tempat duduk outdoor") return "Outdoor";
-  return name;
 }
 
 export function getWalkInAvailability(cafe: CafeListing) {

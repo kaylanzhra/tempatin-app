@@ -7,7 +7,7 @@ import { ReportsTable } from "@/components/admin/reports-table";
 import { ReservationChart } from "@/components/admin/reservation-chart";
 import styles from "@/components/admin/admin-dashboard.module.css";
 import { requireRole } from "@/lib/auth/guards";
-import { demoAdminDashboardData } from "@/lib/admin/dashboard-data";
+import { getAdminDashboardData } from "@/lib/admin/supabase-data";
 
 export const metadata: Metadata = {
   title: "Dashboard Admin | Tempat.In",
@@ -27,7 +27,7 @@ async function AdminDashboardContent() {
   const profile = await requireRole("admin", "/admin");
   const adminName = profile.fullName?.trim() || "Admin Tempat.In";
   const dashboardDate = formatDashboardDate(new Date());
-  const data = demoAdminDashboardData;
+  const data = await getAdminDashboardData();
 
   return (
     <AdminShell adminName={adminName}>
@@ -41,7 +41,7 @@ async function AdminDashboardContent() {
             <time className={styles.datePill} dateTime={new Date().toISOString()}>{dashboardDate}</time>
           </section>
 
-          <section className={styles.metricsGrid} aria-label="Ringkasan platform, data simulasi">
+          <section className={styles.metricsGrid} aria-label="Ringkasan platform">
             {data.metrics.map((metric) => <MetricCard key={metric.label} metric={metric} />)}
           </section>
 
@@ -50,7 +50,7 @@ async function AdminDashboardContent() {
             <PartnerActionPanel />
           </div>
 
-          <ReportsTable reports={data.reports} />
+          <ReportsTable reports={data.reports} state={data.error ? "error" : "ready"} />
 
           <footer className={styles.footer}>
             <span>© 2026 Tempat.In · Ruang Admin</span>

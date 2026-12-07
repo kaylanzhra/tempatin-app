@@ -359,6 +359,32 @@
 
 .drawerLayer { display: none; }
 
+.compactShell .sidebar { width: 157px; padding: 8px 10px 12px; }
+.compactShell .brand { gap: 6px; margin: 0 1px 15px; font-size: 16px; }
+.compactShell .brandLogo { width: 29px; height: 30px; }
+.compactShell .sidebarEyebrow { margin: 0 8px 8px; font-size: 7px; }
+.compactShell .contextPanel { min-height: 39px; gap: 3px; margin-bottom: 14px; border-radius: 8px; padding: 7px 10px; }
+.compactShell .contextPanel strong { font-size: 10px; }
+.compactShell .contextPanel span { font-size: 7px; }
+.compactShell .navigation { gap: 4px; }
+.compactShell .navItem,
+.compactShell .navItemActive,
+.compactShell .logoutButton { min-height: 30px; gap: 8px; border-radius: 7px; padding: 6px 9px; font-size: 9px; }
+.compactShell .navItem svg,
+.compactShell .navItemActive svg,
+.compactShell .logoutButton svg { width: 14px; height: 14px; }
+.compactShell .sidebarBottom { gap: 3px; padding-top: 10px; }
+.compactShell .pageColumn { margin-left: 157px; }
+.compactShell .header { min-height: 44px; gap: 15px; padding: 0 20px; }
+.compactShell .headerLeft { gap: 10px; }
+.compactShell .breadcrumb { gap: 5px; font-size: 9px; }
+.compactShell .adminIdentity { gap: 8px; }
+.compactShell .simulationBadge { min-height: 18px; padding: 3px 9px; font-size: 7px; }
+.compactShell .avatar { width: 25px; height: 25px; font-size: 8px; }
+.compactShell .identityCopy { min-width: 82px; gap: 2px; }
+.compactShell .identityCopy strong { font-size: 8px; }
+.compactShell .identityCopy small { font-size: 7px; }
+
 .skeletonCard,
 .skeletonWide {
   border: 1px solid var(--admin-border);
@@ -380,6 +406,11 @@
   .metricsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .activityGrid { grid-template-columns: 1fr; }
   .partnerPanel { min-height: 220px; }
+}
+
+@media (max-width: 1100px) and (min-width: 801px) {
+  .compactShell .sidebar { width: 157px; }
+  .compactShell .pageColumn { margin-left: 157px; }
 }
 
 @media (max-width: 800px) {
@@ -405,6 +436,18 @@
   .drawerClose { position: absolute; top: 20px; right: 16px; display: grid; z-index: 2; }
   .drawer .brand { margin-right: 52px; }
   .intro h1 { font-size: 27px; }
+}
+
+@media (max-width: 800px) {
+  .compactShell .sidebar { display: none; }
+  .compactShell .pageColumn { margin-left: 0; }
+  .compactShell .header { min-height: 70px; padding: 0 20px; }
+  .compactShell .breadcrumb { font-size: 12px; }
+  .compactShell .simulationBadge { min-height: 28px; padding: 5px 14px; font-size: 11px; }
+  .compactShell .avatar { width: 38px; height: 38px; font-size: 11px; }
+  .compactShell .identityCopy { min-width: 106px; }
+  .compactShell .identityCopy strong { font-size: 12px; }
+  .compactShell .identityCopy small { font-size: 10px; }
 }
 
 @media (max-width: 560px) {

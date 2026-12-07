@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CafeImage } from "@/components/cafe-image";
 import { Icon } from "@/components/icon";
+import { displayFacilityName, uniqueDisplayFacilities } from "@/lib/cafe-facilities";
 import { filterCafeListings } from "@/lib/cafe-search-filter";
 import { sortCafeListings, type CafeSortOption } from "@/lib/cafe-search-sort";
 import {
@@ -32,7 +33,7 @@ export function CafeSearchPage({
   const [sortBy, setSortBy] = useState<CafeSortOption>("recommended");
   const [visitDate, setVisitDate] = useState(defaultVisitDate);
   const [partySize, setPartySize] = useState("2");
-  const results = useMemo(() => sortCafeListings(filterCafeListings(cafes, submittedQuery, selected), sortBy), [cafes, submittedQuery, selected, sortBy]);
+  const results = useMemo(() => sortCafeListings(filterCafeListings(cafes, submittedQuery, selected, filterOptions), sortBy), [cafes, submittedQuery, selected, sortBy, filterOptions]);
 
   function toggleFacility(id: string) {
     setSelected((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
@@ -89,9 +90,9 @@ function CafeSearchCard({ cafe, isDemo }: { cafe: CafeListing; isDemo: boolean }
   const availability = cafe.capacity ? Math.max(0, cafe.capacity.walkInQuota - cafe.capacity.walkInOccupied) : null;
   const updatedAt = cafe.capacity?.updatedAt ?? cafe.updatedAt;
   const updateIsStale = cafe.capacity?.isStale ?? false;
-  const visibleFacilities = [...cafe.facilities]
+  const visibleFacilities = uniqueDisplayFacilities(cafe.facilities)
     .sort((a, b) => {
-      const rank = ["Wi-Fi", "Colokan", "Mushola", "Smoking area", "Indoor", "Outdoor"];
+      const rank = ["Wi-Fi", "Colokan", "Musala", "Smoking area", "Indoor", "Outdoor"];
       const aRank = rank.indexOf(displayFacilityName(a.name));
       const bRank = rank.indexOf(displayFacilityName(b.name));
       return (aRank < 0 ? rank.length : aRank) - (bRank < 0 ? rank.length : bRank);
@@ -124,14 +125,4 @@ function formatRelativeUpdate(value: string) {
   const hours = Math.floor(minutes / 60);
   if (Math.abs(hours) < 24) return formatter.format(-hours, "hour");
   return formatter.format(-Math.floor(hours / 24), "day");
-}
-
-function displayFacilityName(name: string) {
-  const normalized = name.trim().toLocaleLowerCase("id-ID");
-  if (["wi-fi", "wifi"].includes(normalized)) return "Wi-Fi";
-  if (["stop kontak", "colokan"].includes(normalized)) return "Colokan";
-  if (["musholla", "mushola", "musala"].includes(normalized)) return "Mushola";
-  if (normalized === "tempat duduk indoor") return "Indoor";
-  if (normalized === "tempat duduk outdoor") return "Outdoor";
-  return name;
 }

@@ -37,7 +37,18 @@ function accepted(status: string) {
   return ["confirmed", "checked_in", "completed", "dikonfirmasi", "sedang_di_kafe", "selesai"].includes(status.toLowerCase());
 }
 
-function mapReservation(row: any): MitraReservation {
+type ReservationRow = {
+  id: string;
+  booking_code: string | null;
+  start_at: string;
+  party_size: number;
+  status: string | null;
+  checked_in_at: string | null;
+  profiles: { full_name: string | null } | { full_name: string | null }[] | null;
+};
+type WeeklyReservationRow = Pick<ReservationRow, "start_at" | "status">;
+
+function mapReservation(row: ReservationRow): MitraReservation {
   const guest = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
   return {
     id: String(row.id),
@@ -106,18 +117,18 @@ export async function getMitraDashboardData(): Promise<MitraDashboardData> {
   const weekAgo = new Date(today.getTime() - 6 * 86400000);
   const [todayResult, weekResult] = await Promise.all([
     supabase.from("reservations").select("id,booking_code,start_at,party_size,status,checked_in_at,created_at,profiles(full_name)")
-      .eq("cafe_id", cafe.id).gte("start_at", today.toISOString()).lt("start_at", tomorrow.toISOString()).order("created_at", { ascending: false }),
+      .eq("cafe_id", cafe.id).gte("start_at", today.toISOString()).lt("start_at", tomorrow.toISOString()).order("created_at", { ascending: false }).returns<ReservationRow[]>(),
     supabase.from("reservations").select("start_at,status")
-      .eq("cafe_id", cafe.id).gte("start_at", weekAgo.toISOString()).lt("start_at", tomorrow.toISOString()),
+      .eq("cafe_id", cafe.id).gte("start_at", weekAgo.toISOString()).lt("start_at", tomorrow.toISOString()).returns<WeeklyReservationRow[]>(),
   ]);
   if (todayResult.error || weekResult.error) return failedDashboard({ id: cafe.id, name: cafe.name, address: cafe.address }, "Ringkasan reservasi belum dapat dimuat. Coba muat ulang halaman.");
 
-  const validToday = (todayResult.data ?? []).filter((row: any) => accepted(String(row.status)));
-  const validWeek = (weekResult.data ?? []).filter((row: any) => accepted(String(row.status)));
+  const validToday = (todayResult.data ?? []).filter((row) => accepted(String(row.status)));
+  const validWeek = (weekResult.data ?? []).filter((row) => accepted(String(row.status)));
   const capacityRelation = Array.isArray(cafe.cafe_capacity) ? cafe.cafe_capacity[0] : cafe.cafe_capacity;
   const settingsRelation = Array.isArray(cafe.cafe_booking_settings) ? cafe.cafe_booking_settings[0] : cafe.cafe_booking_settings;
   const byDay = new Map<string, number>();
-  for (const row of validWeek as any[]) {
+  for (const row of validWeek) {
     const key = dateKey(new Date(row.start_at));
     byDay.set(key, (byDay.get(key) ?? 0) + 1);
   }
@@ -139,7 +150,7 @@ export async function getMitraDashboardData(): Promise<MitraDashboardData> {
     },
     bookingSettings: settingsRelation ? { depositPerPerson: Number(settingsRelation.deposit_per_person) || 0, platformFeePerBooking: Number(settingsRelation.platform_fee_per_booking) || 0 } : null,
     reservationsToday: validToday.length,
-    checkedInSeats: validToday.filter((row: any) => row.checked_in_at || ["checked_in", "sedang_di_kafe"].includes(String(row.status).toLowerCase())).reduce((sum: number, row: any) => sum + (Number(row.party_size) || 0), 0),
+    checkedInSeats: validToday.filter((row) => row.checked_in_at || ["checked_in", "sedang_di_kafe"].includes(String(row.status).toLowerCase())).reduce((sum, row) => sum + (Number(row.party_size) || 0), 0),
     trend,
     reservations: validToday.slice(0, 8).map(mapReservation),
     error: null,

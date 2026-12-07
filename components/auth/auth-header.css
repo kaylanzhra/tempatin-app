@@ -1,0 +1,196 @@
+.login-header {
+  min-height: 66px;
+  border-bottom: 1px solid #e7dfd4;
+  background: #fff;
+}
+
+.login-header-inner {
+  width: min(984px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.login-header-inner {
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.login-brand {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  color: #332f29;
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.login-logo {
+  width: 34px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.login-header-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 5vw, 52px);
+  color: #7c746b;
+  font-size: 12px;
+}
+
+.login-header-nav a {
+  transition: color 150ms ease;
+}
+
+.login-header-nav a:hover {
+  color: #967143;
+  text-decoration: none;
+}
+
+.login-header :is(a, button):focus-visible {
+  outline: 3px solid #967143;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.public-header { position: sticky; top: 0; z-index: 30; }
+.public-header .login-header-nav { margin-left: auto; }
+.public-header :is(nav a, nav button) { white-space: nowrap; transition: color 150ms ease; }
+.public-header nav button:hover { color: #967143; }
+.public-header nav button:disabled { opacity: .6; cursor: wait; }
+.public-account-link { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.public-menu-toggle { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; color: #736d63; border: 1px solid #e3dcd1; border-radius: 8px; }
+.public-mobile-nav { display: none; }
+
+@media (max-width: 1023px) {
+  .public-header .public-desktop-nav { display: none; }
+  .public-menu-toggle { display: inline-flex; flex-shrink: 0; }
+  .public-header .public-mobile-nav:not([hidden]) { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: min(1328px, calc(100% - 2 * (clamp(32px, 4.445vw, 64px) - 8px))); margin-inline: auto; padding-bottom: 16px; color: #736d63; font-size: 14px; max-height: calc(100dvh - 90px); overflow-y: auto; }
+  .public-mobile-nav :is(a, button) { display: block; min-height: 44px; padding: 12px 4px; text-align: left; }
+  .public-mobile-nav .public-account-link { max-width: 100%; }
+}
+
+@media (max-width: 600px) {
+  .public-header .public-mobile-nav:not([hidden]) { width: calc(100% - 64px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-header :is(a, button) { transition: none; }
+}
+
+.login-help-mobile {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .login-header-inner {
+    width: min(100% - 32px, 480px);
+  }
+
+  .login-header {
+    min-height: 62px;
+  }
+
+  .login-header-inner {
+    min-height: 62px;
+    gap: 14px;
+  }
+
+  .login-brand {
+    gap: 6px;
+    font-size: 18px;
+  }
+
+  .login-logo {
+    width: 29px;
+    height: 31px;
+  }
+
+  .login-header-nav {
+    gap: 14px;
+    font-size: 10px;
+  }
+
+  .login-help-desktop {
+    display: none;
+  }
+
+  .login-help-mobile {
+    display: inline;
+  }
+
+}
+
+@media (max-width: 380px) {
+  .login-header-nav {
+    gap: 10px;
+  }
+
+  .login-header-nav a:first-child {
+    display: none;
+  }
+}
+
+/* Keep the login header visually aligned with the registration header. */
+.public-header.login-header,
+.login-page:not(.register-page) .login-header {
+  min-height: 0;
+  border-color: #e3dcd1;
+}
+
+:is(.login-page:not(.register-page), .public-header) .login-header-inner {
+  min-height: clamp(68px, 6.05vw, 88px);
+  width: min(1328px, calc(100% - 2 * (clamp(32px, 4.445vw, 64px) - 8px)));
+  padding-right: clamp(0px, 3vw, 44px);
+}
+
+:is(.login-page:not(.register-page), .public-header) .login-brand {
+  color: #302d25;
+  font-size: clamp(21px, 1.8vw, 26px);
+  letter-spacing: -0.025em;
+}
+
+:is(.login-page:not(.register-page), .public-header) .login-logo {
+  width: auto;
+  height: clamp(38px, 3.45vw, 50px);
+  padding: 6px;
+  border-radius: 10px;
+  background: #322e25;
+}
+
+:is(.login-page:not(.register-page), .public-header) .login-header-nav {
+  gap: clamp(24px, 4.4vw, 64px);
+  color: #736d63;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  :is(.login-page:not(.register-page), .public-header) .login-header-inner {
+    min-height: 64px;
+    width: calc(100% - 64px);
+    padding-right: 0;
+    gap: 10px;
+  }
+
+  :is(.login-page:not(.register-page), .public-header) .login-brand {
+    gap: 6px;
+    font-size: 18px;
+  }
+
+  :is(.login-page:not(.register-page), .public-header) .login-logo {
+    height: 32px;
+    padding: 4px;
+    border-radius: 7px;
+  }
+
+  :is(.login-page:not(.register-page), .public-header) .login-header-nav {
+    gap: 12px;
+    font-size: 12px;
+  }
+}
+
