@@ -8,6 +8,7 @@ export type UserBooking = {
   location: string;
   photoUrl: string | null;
   code: string;
+  displayCode: string;
   status: "Dikonfirmasi" | "Menunggu Pembayaran" | "Selesai" | "Dibatalkan";
   date: string;
   time: string;
@@ -37,6 +38,7 @@ type ReservationRow = {
 };
 
 type CafeRow = { id: string; name: string; address: string; photo_url: string | null };
+type PaymentRow = { reservation_id: string; status: string; created_at: string };
 
 function statusLabel(value: string | null): UserBooking["status"] {
   switch (value?.toLowerCase()) {
@@ -83,24 +85,32 @@ export async function getUserBookings() {
 
   const cafeIds = [...new Set((reservations ?? []).map((reservation) => reservation.cafe_id))];
   if (!cafeIds.length) return { bookings: [], error: null };
-  const { data: cafes, error: cafesError } = await supabase.from("cafes").select("id,name,address,photo_url").in("id", cafeIds).returns<CafeRow[]>();
+  const reservationIds = (reservations ?? []).map((reservation) => reservation.id);
+  const [{ data: cafes, error: cafesError }, { data: payments, error: paymentsError }] = await Promise.all([
+    supabase.from("cafes").select("id,name,address,photo_url").in("id", cafeIds).returns<CafeRow[]>(),
+    supabase.from("payments").select("reservation_id,status,created_at").in("reservation_id", reservationIds).order("created_at", { ascending: false }).returns<PaymentRow[]>(),
+  ]);
   if (cafesError) {
     console.error("Gagal mengambil nama kafe reservasi:", cafesError.message);
     return { bookings: [], error: "Informasi kafe pada reservasi belum dapat dimuat." };
   }
+  if (paymentsError) console.error("Gagal mengambil status pembayaran pengguna:", paymentsError.message);
   const cafesById = new Map((cafes ?? []).map((cafe) => [cafe.id, cafe]));
+  const successfulPayments = new Set((payments ?? []).filter((payment) => payment.status === "succeeded").map((payment) => payment.reservation_id));
   return {
     error: null,
     bookings: (reservations ?? []).flatMap((reservation) => {
       const cafe = cafesById.get(reservation.cafe_id);
       if (!cafe) return [];
-      const status = statusLabel(reservation.status);
+      const status = successfulPayments.has(reservation.id) ? "Dikonfirmasi" : statusLabel(reservation.status);
+      const code = reservation.booking_code ?? reservation.id;
       return [{
         cafeId: cafe.id,
         cafe: cafe.name,
         location: cafe.address,
         photoUrl: cafe.photo_url,
-        code: reservation.booking_code ?? reservation.id,
+        code,
+        displayCode: shortBookingCode(code),
         status,
         date: dateLabel(reservation.start_at),
         time: timeLabel(reservation.start_at, reservation.end_at),
@@ -114,6 +124,14 @@ export async function getUserBookings() {
       } satisfies UserBooking];
     }),
   };
+}
+
+function shortBookingCode(value: string) {
+  const digits = value.replace(/\D/g, "");
+  if (digits.length >= 6) return digits.slice(-6);
+  let hash = 0;
+  for (const character of value) hash = (hash * 31 + character.charCodeAt(0)) % 1_000_000;
+  return String(hash).padStart(6, "0");
 }
 
 export async function getUserBookingByCode(code: string) {
