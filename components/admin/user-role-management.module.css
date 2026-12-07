@@ -1,0 +1,147 @@
+.main { min-height: calc(100dvh - 44px); padding: 16px 22px 16px; }
+.content { width: 100%; max-width: 1500px; margin: 0 auto; }
+.heading { margin-bottom: 15px; }
+.heading h1 { color: #353129; font-size: 20px; font-weight: 750; letter-spacing: -.035em; line-height: 1.2; }
+.heading p { margin-top: 6px; color: #837b71; font-size: 10px; line-height: 1.5; }
+.columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, 1fr); align-items: stretch; gap: 14px; }
+.directoryCard, .createCard { min-width: 0; border: 1px solid #ece4da; border-radius: 10px; background: #fff; padding: 12px 13px; }
+.directoryCard { display: flex; min-height: 466px; flex-direction: column; }
+.cardHeading h2, .createHeading h2 { color: #353129; font-size: 13px; font-weight: 720; letter-spacing: -.015em; line-height: 1.3; }
+.filters { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(128px, 1fr); gap: 8px; margin-top: 10px; }
+.filters input, .filters select { width: 100%; min-width: 0; height: 29px; border: 1px solid #ece4da; border-radius: 7px; outline: 0; background: #fff; padding: 0 10px; color: #315448; font: inherit; font-size: 8px; }
+.filters input { color: #353129; }
+.filters input::placeholder { color: #a1988c; opacity: 1; }
+.filters input:focus, .filters select:focus, .field input:focus, .field select:focus, .passwordInput:focus-within { border-color: #8d6b40; box-shadow: 0 0 0 2px rgb(141 107 64 / 12%); }
+.tableScroller { overflow-x: auto; margin-top: 14px; }
+.table { width: 100%; min-width: 390px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.table th { height: 27px; background: #f6f1e8; padding: 0 9px; color: #71695f; font-size: 7px; font-weight: 700; text-align: left; }
+.table th:first-child { width: 47%; border-radius: 7px 0 0 7px; }
+.table th:nth-child(2) { width: 20%; }
+.table th:nth-child(3) { width: 20%; }
+.table th:last-child { width: 13%; border-radius: 0 7px 7px 0; }
+.table td { height: 49px; border-bottom: 1px solid #eee8df; padding: 5px 9px; color: #514c45; font-size: 8px; vertical-align: middle; }
+.table td strong { display: block; overflow: hidden; color: #353129; font-size: 8px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.table td small { display: block; overflow: hidden; margin-top: 3px; color: #837b71; font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+.statusActive, .statusInactive { display: inline-flex; min-width: 51px; min-height: 18px; align-items: center; justify-content: center; border-radius: 999px; padding: 3px 8px; font-size: 7px; font-weight: 700; white-space: nowrap; }
+.statusActive { background: #e7efe8; color: #315448; }
+.statusInactive { background: #f0ede8; color: #746d64; }
+.editAction { border: 0; background: transparent; padding: 5px 0; color: #8d6b40; font: inherit; font-size: 8px; font-weight: 650; cursor: pointer; }
+.editAction:hover { text-decoration: underline; text-underline-offset: 3px; }
+.emptyState { height: 110px !important; color: #837b71 !important; text-align: center; }
+.directoryFooter { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 12px; }
+.directorySummary { display: grid; gap: 6px; color: #837b71; font-size: 8px; }
+.directorySummary small { color: #837b71; font-size: 7px; line-height: 1.4; }
+.pagination { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; color: #837b71; font-size: 8px; }
+.pagination button { display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid #ece4da; border-radius: 6px; background: white; color: #315448; font: inherit; font-size: 15px; line-height: 1; cursor: pointer; }
+.pagination button:disabled { color: #aaa39a; cursor: not-allowed; }
+.pagination button:hover:not(:disabled) { background: #f7f2e9; }
+
+.createCard { display: flex; min-height: 466px; flex-direction: column; }
+.createHeading p { margin-top: 5px; color: #837b71; font-size: 8px; }
+.createForm { display: flex; flex: 1; flex-direction: column; gap: 10px; margin-top: 16px; }
+.field { display: grid; min-width: 0; gap: 5px; }
+.field > label { color: #353129; font-size: 8px; font-weight: 500; }
+.field input, .field select { width: 100%; min-width: 0; height: 35px; border: 1px solid #ece4da; border-radius: 8px; outline: 0; background: white; padding: 0 10px; color: #353129; font: inherit; font-size: 9px; }
+.field input::placeholder { color: #a1988c; opacity: 1; }
+.field input[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: #b6493d; }
+.passwordInput { display: flex; min-width: 0; height: 35px; align-items: center; gap: 7px; border: 1px solid #ece4da; border-radius: 8px; padding: 0 8px; }
+.passwordInput > svg { width: 13px; height: 13px; flex: 0 0 auto; color: #837b71; }
+.passwordInput input { min-width: 0; height: 31px; flex: 1; border: 0; padding: 0; box-shadow: none; }
+.passwordInput input:focus { border: 0; box-shadow: none; }
+.passwordInput input[aria-invalid="true"] { border: 0; }
+.passwordInput button { display: grid; width: 23px; height: 25px; flex: 0 0 auto; place-items: center; border: 0; background: transparent; color: #837b71; cursor: pointer; }
+.passwordInput button svg { width: 14px; height: 14px; }
+.activeToggle { position: relative; display: flex; min-height: 25px; align-items: center; justify-content: space-between; gap: 10px; margin-top: 1px; color: #353129; font-size: 8px; font-weight: 650; cursor: pointer; }
+.activeToggle input { position: absolute; right: 0; width: 25px; height: 15px; margin: 0; cursor: pointer; opacity: 0; }
+.activeToggle i { position: relative; width: 25px; height: 15px; flex: 0 0 auto; border-radius: 999px; background: #d7d4ce; transition: background .15s ease; }
+.activeToggle i::after { position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: white; content: ""; transition: transform .15s ease; }
+.activeToggle input:checked + i { background: #315448; }
+.activeToggle input:checked + i::after { transform: translateX(10px); }
+.activeToggle input:focus-visible + i { outline: 2px solid #8d6b40; outline-offset: 2px; }
+.submitButton { width: 100%; min-height: 35px; margin-top: auto; border: 1px solid #8d6b40; border-radius: 8px; background: #8d6b40; padding: 8px 12px; color: white; font: inherit; font-size: 9px; font-weight: 700; cursor: pointer; transition: background .15s ease; }
+.submitButton:hover { border-color: #755630; background: #755630; }
+.demoNote { color: #837b71; font-size: 7px; line-height: 1.45; }
+.fieldError { color: #a84237; font-size: 8px; line-height: 1.4; }
+.muted { color: #837b71; font-size: 8px; line-height: 1.4; }
+.feedback { border: 1px solid #e6ded4; border-radius: 7px; background: #f7f4ed; padding: 8px; color: #315448; font-size: 8px; line-height: 1.4; }
+.footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 24px; border-top: 1px solid #ece4da; padding-top: 11px; color: #837b71; font-size: 7px; }
+.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+.modalBackdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; overflow-y: auto; background: rgb(38 32 26 / 44%); padding: 20px; }
+.editDialog { width: min(100%, 430px); border: 1px solid #ece4da; border-radius: 14px; background: white; padding: 20px; box-shadow: 0 18px 60px rgb(38 32 26 / 18%); }
+.dialogHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
+.dialogHeading h2 { color: #353129; font-size: 17px; font-weight: 720; }
+.dialogHeading p { margin-top: 4px; color: #837b71; font-size: 10px; line-height: 1.45; }
+.dialogHeading > button { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid #ece4da; border-radius: 7px; background: white; color: #71695f; font-size: 18px; cursor: pointer; }
+.editForm { display: grid; gap: 12px; }
+.editForm .field input, .editForm .field select { height: 39px; font-size: 11px; }
+.editForm .activeToggle { min-height: 32px; font-size: 10px; }
+.dialogActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.dialogActions button { min-height: 36px; border: 1px solid #ece4da; border-radius: 8px; background: white; padding: 0 12px; color: #514c45; font: inherit; font-size: 10px; font-weight: 650; cursor: pointer; }
+.dialogActions button[type="submit"] { border-color: #8d6b40; background: #8d6b40; color: white; }
+
+@media (min-width: 1400px) {
+  .main { padding: 24px 36px 20px; }
+  .heading h1 { font-size: 28px; }
+  .heading p { font-size: 13px; }
+  .columns { gap: 18px; }
+  .directoryCard, .createCard { border-radius: 14px; padding: 18px 20px; }
+  .directoryCard, .createCard { min-height: 560px; }
+  .cardHeading h2, .createHeading h2 { font-size: 17px; }
+  .filters input, .filters select { height: 40px; font-size: 11px; }
+  .table th { height: 34px; font-size: 9px; }
+  .table td { height: 57px; font-size: 10px; }
+  .table td strong { font-size: 10px; }
+  .table td small { font-size: 9px; }
+  .statusActive, .statusInactive { min-height: 21px; font-size: 9px; }
+  .directorySummary { font-size: 10px; }
+  .directorySummary small { font-size: 9px; }
+  .createHeading p { font-size: 10px; }
+  .createForm { gap: 14px; }
+  .field > label { font-size: 10px; }
+  .field input, .field select, .passwordInput { height: 43px; font-size: 11px; }
+  .passwordInput input { height: 39px; }
+  .activeToggle { font-size: 10px; }
+  .submitButton { min-height: 41px; font-size: 11px; }
+  .demoNote { font-size: 9px; }
+  .footer { font-size: 9px; }
+}
+
+@media (max-width: 1024px) {
+  .main { min-height: calc(100dvh - 70px); padding: 22px 24px; }
+  .columns { grid-template-columns: 1fr; gap: 14px; }
+  .directoryCard, .createCard { min-height: auto; }
+  .directoryCard { min-height: 380px; }
+  .createForm { display: flex; }
+  .createHeading { margin-bottom: 2px; }
+  .submitButton { margin-top: 2px; }
+}
+
+@media (max-width: 560px) {
+  .main { padding: 18px 14px; }
+  .heading { margin-bottom: 13px; }
+  .heading h1 { font-size: 24px; }
+  .heading p { font-size: 11px; }
+  .directoryCard, .createCard { border-radius: 11px; padding: 14px 12px; }
+  .filters { grid-template-columns: minmax(0, 1fr) 125px; gap: 6px; }
+  .filters input, .filters select { height: 38px; font-size: 10px; }
+  .table { min-width: 410px; }
+  .table th { font-size: 8px; }
+  .table td { height: 50px; font-size: 9px; }
+  .table td strong { font-size: 9px; }
+  .table td small { font-size: 8px; }
+  .createForm { grid-template-columns: 1fr; gap: 12px; }
+  .createForm .activeToggle, .createForm .submitButton, .createForm .demoNote, .createForm .feedback { grid-column: auto; }
+  .field > label { font-size: 10px; }
+  .field input, .field select, .passwordInput { height: 41px; font-size: 11px; }
+  .passwordInput input { height: 37px; }
+  .activeToggle { font-size: 10px; }
+  .submitButton { min-height: 41px; font-size: 11px; }
+  .directoryFooter { align-items: flex-start; flex-direction: column; }
+  .pagination { align-self: flex-end; }
+  .footer { align-items: flex-start; flex-direction: column; gap: 7px; font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activeToggle i, .activeToggle i::after, .submitButton { transition: none; }
+}
