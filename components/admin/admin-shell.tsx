@@ -84,12 +84,14 @@ export function AdminShell({
   currentPage = "Dashboard",
   currentPath = "/admin",
   compact = false,
+  tabletDrawer = false,
   children,
 }: {
   adminName: string;
   currentPage?: string;
   currentPath?: string;
   compact?: boolean;
+  tabletDrawer?: boolean;
   children: ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -137,7 +139,7 @@ export function AdminShell({
   }
 
   return (
-    <div className={`${styles.adminShell} ${compact ? styles.compactShell : ""}`}>
+    <div className={`${styles.adminShell} ${compact ? styles.compactShell : ""} ${tabletDrawer ? styles.tabletDrawerShell : ""}`}>
       <a href="#konten-utama" className="skip-link">Lewati ke konten utama</a>
       <aside className={styles.sidebar} aria-label="Menu admin">
         <SidebarContent currentPath={currentPath} />

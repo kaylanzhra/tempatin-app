@@ -385,6 +385,18 @@
 .compactShell .identityCopy strong { font-size: 8px; }
 .compactShell .identityCopy small { font-size: 7px; }
 
+@media (max-width: 1024px) {
+  .tabletDrawerShell .sidebar { display: none; }
+  .tabletDrawerShell .pageColumn { margin-left: 0; }
+  .tabletDrawerShell .menuButton { display: grid; }
+  .tabletDrawerShell .header { min-height: 70px; padding: 0 20px; }
+  .tabletDrawerShell .drawerLayer { position: fixed; inset: 0; z-index: 60; display: block; }
+  .tabletDrawerShell .drawerBackdrop { position: absolute; inset: 0; width: 100%; border: 0; background: rgba(40, 34, 28, .48); }
+  .tabletDrawerShell .drawer { position: relative; display: flex; width: min(320px, calc(100vw - 44px)); height: 100%; flex-direction: column; justify-content: space-between; background: white; padding: 24px 16px; box-shadow: 20px 0 70px rgba(30, 25, 20, .15); }
+  .tabletDrawerShell .drawerClose { position: absolute; top: 20px; right: 16px; z-index: 2; display: grid; }
+  .tabletDrawerShell .drawer .brand { margin-right: 52px; }
+}
+
 .skeletonCard,
 .skeletonWide {
   border: 1px solid var(--admin-border);
@@ -477,4 +489,8 @@
 @media (prefers-reduced-motion: reduce) {
   .skeletonCard,
   .skeletonWide { animation: none; }
+}
+
+@media (max-width: 1024px) {
+  .adminShell.tabletDrawerShell .pageColumn { margin-left: 0; }
 }
