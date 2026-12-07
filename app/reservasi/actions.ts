@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type CreateReservationInput = {
@@ -82,8 +83,26 @@ export async function confirmSimulatedPayment(input: { bookingCode: string; amou
   });
   if (paymentError || paymentStatus !== "succeeded") {
     console.error("Gagal menyimpan pembayaran simulasi:", paymentError?.message ?? paymentStatus);
-    return { ok: false, error: paymentError?.message || "Pembayaran simulasi belum dapat disimpan." };
+    return { ok: false, error: readablePaymentError(paymentError?.message, paymentStatus) };
   }
 
+  revalidatePath("/pengguna");
+  revalidatePath(`/pengguna/${encodeURIComponent(input.bookingCode)}`);
   return { ok: true };
+}
+
+function readablePaymentError(message?: string, paymentStatus?: string | null) {
+  if (message?.includes("Pembayaran simulasi tidak diaktifkan")) {
+    return "Pembayaran simulasi belum diaktifkan untuk kafe ini. Aktifkan demo_payments_enabled di cafe_booking_settings.";
+  }
+  if (message?.includes("hold") || message?.includes("kedaluwarsa") || paymentStatus === "expired") {
+    return "Waktu pembayaran sudah kedaluwarsa. Buat reservasi baru untuk mencoba lagi.";
+  }
+  if (message?.includes("Status reservasi tidak dapat dibayar")) {
+    return "Reservasi ini sudah diproses atau tidak lagi menunggu pembayaran.";
+  }
+  if (message?.includes("Reservasi tidak ditemukan")) {
+    return "Reservasi tidak ditemukan untuk akun ini. Silakan ulangi dari halaman kafe.";
+  }
+  return message || "Pembayaran simulasi belum dapat disimpan.";
 }
