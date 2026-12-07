@@ -7,7 +7,7 @@ import { Icon } from "./icon";
 import { getBrowserSupabaseClient } from "@/lib/supabase/browser";
 import { LogoutButton } from "@/components/auth/logout-button";
 
-export function Navbar() {
+export function Navbar({ activeHref }: { activeHref?: string } = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [account, setAccount] = useState<{ name: string } | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -32,7 +32,7 @@ export function Navbar() {
           <Image src="/images/tempatin-logo.png" alt="Logo Tempat.In" width={282} height={295} className="header-logo" preload />
           <span className="wordmark" aria-hidden="true">Tempat<span>.In</span></span>
         </Link>
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-8 md:flex"><Link href="/jelajah-tempat">Jelajah Tempat</Link>{account && <Link href="/pengguna">Pemesanan Saya</Link>}</nav>
+        <nav aria-label="Navigasi utama" className="hidden items-center gap-8 md:flex"><Link href="/jelajah-tempat">Jelajah Tempat</Link>{account && <Link href="/pengguna" aria-current={activeHref === "/pengguna" ? "page" : undefined}>Pemesanan Saya</Link>}</nav>
         <div className="hidden items-center gap-3 md:flex">{account ? <><span className="navbar-greeting">Hai, {account.name}</span><LogoutButton className="button button-quiet">Keluar</LogoutButton></> : <><Link className="button button-quiet" href="/login">Masuk</Link><Link href="/daftar" className="button button-primary">Daftar</Link></>}</div>
         <button ref={menuButton} className="icon-button md:hidden" aria-label={menuOpen ? "Tutup menu" : "Buka menu"} aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen(!menuOpen)}><Icon name={menuOpen ? "close" : "menu"} /></button>
       </div>
