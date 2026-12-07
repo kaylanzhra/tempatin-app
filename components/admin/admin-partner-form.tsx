@@ -6,15 +6,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { Icon } from "@/components/icon";
 import {
-  demoAdminPartners,
-  demoUnlinkedPartnerAccounts,
-  readDemoAdminPartners,
-  saveDemoAdminPartners,
   type AdminPartner,
   type DemoPartnerAccount,
 } from "@/lib/admin/partner-data";
 import { registrationPasswordMinimum } from "@/lib/auth/registration";
 import styles from "./admin-partner-form.module.css";
+import { saveAdminPartner } from "@/app/admin/mitra/edit/actions";
 
 const facilities = [
   { id: "wifi", label: "Wi-Fi" },
@@ -78,7 +75,7 @@ function createFormValues(partner: AdminPartner | null, mode: "create" | "edit")
     accountMode: mode === "edit" ? "link" : "create",
     managerName: partner?.managerName ?? "",
     email: partner?.email ?? "",
-    linkedAccountId: partner?.email ? `current:${partner.id}` : "",
+    linkedAccountId: partner?.accountId ?? "",
     isPublished: partner?.status === "Aktif",
   };
 }
@@ -91,10 +88,14 @@ export function AdminPartnerForm({
   mode,
   partnerId = null,
   initialPartner = null,
+  loadError: initialLoadError = null,
+  accounts = [],
 }: {
   mode: "create" | "edit";
   partnerId?: string | null;
   initialPartner?: AdminPartner | null;
+  loadError?: string | null;
+  accounts?: DemoPartnerAccount[];
 }) {
   const router = useRouter();
   const [values, setValues] = useState(() => createFormValues(initialPartner, mode));
@@ -105,12 +106,13 @@ export function AdminPartnerForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState("");
   const [notFound, setNotFound] = useState(false);
+  const [loadError] = useState(initialLoadError ?? "");
+  const accountOptions = accounts;
 
   useEffect(() => {
     if (mode !== "edit" || !partnerId) return;
     const timeoutId = window.setTimeout(() => {
-      const savedPartner = readDemoAdminPartners()?.find((partner) => partner.id === partnerId);
-      const partner = savedPartner ?? initialPartner;
+      const partner = initialPartner;
       if (!partner) {
         setNotFound(true);
         return;
@@ -121,13 +123,11 @@ export function AdminPartnerForm({
   }, [initialPartner, mode, partnerId]);
 
   const availableAccounts = useMemo(() => {
-    const currentAccount: DemoPartnerAccount | null = values.email && values.linkedAccountId.startsWith("current:")
+    const currentAccount: DemoPartnerAccount | null = values.email && values.linkedAccountId
       ? { id: values.linkedAccountId, name: values.managerName || values.email, email: values.email }
       : null;
-    return currentAccount
-      ? [currentAccount, ...demoUnlinkedPartnerAccounts]
-      : demoUnlinkedPartnerAccounts;
-  }, [values.email, values.linkedAccountId, values.managerName]);
+    return currentAccount ? [currentAccount, ...accountOptions.filter((account) => account.id !== currentAccount.id)] : accountOptions;
+  }, [accountOptions, values.email, values.linkedAccountId, values.managerName]);
 
   const filteredAccounts = availableAccounts.filter((account) =>
     `${account.name} ${account.email}`.toLocaleLowerCase("id-ID").includes(accountSearch.trim().toLocaleLowerCase("id-ID")),
@@ -219,21 +219,11 @@ export function AdminPartnerForm({
       nextErrors.linkedAccountId = "Pilih akun mitra yang akan dihubungkan.";
     }
 
-    const storedPartners = readDemoAdminPartners() ?? demoAdminPartners;
-    const duplicateEmail = storedPartners.some((partner) =>
-      partner.id !== partnerId && partner.email.toLowerCase() === email.toLowerCase(),
-    );
-    if (email && duplicateEmail && values.accountMode === "create") {
-      nextErrors.email = "Email ini sudah terhubung ke mitra lain.";
-    } else if (email && duplicateEmail && values.accountMode === "link") {
-      nextErrors.linkedAccountId = "Akun ini sudah terhubung ke kafe lain.";
-    }
-
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFeedback("");
     if (!validate()) {
@@ -241,31 +231,13 @@ export function AdminPartnerForm({
       return;
     }
 
-    const existingPartners = readDemoAdminPartners() ?? demoAdminPartners;
-    const id = partnerId ?? `mitra-demo-${crypto.randomUUID()}`;
-    const partner: AdminPartner = {
-      id,
-      name: values.name.trim(),
-      location: values.address.trim(),
-      email: values.email.trim(),
-      managerName: values.managerName.trim(),
-      description: values.description.trim(),
-      openTime: values.openTime,
-      closeTime: values.closeTime,
-      capacity: Number(values.capacity),
-      facilities: values.selectedFacilities,
-      photoDataUrl: values.photoDataUrl,
-      accountMode: values.accountMode,
-      status: values.isPublished ? "Aktif" : "Nonaktif",
-    };
-    const nextPartners = partnerId
-      ? existingPartners.map((current) => current.id === partnerId ? partner : current)
-      : [...existingPartners, partner];
-
-    if (!saveDemoAdminPartners(nextPartners)) {
-      setFeedback("Perubahan belum tersimpan. Penyimpanan simulasi browser tidak tersedia atau kapasitasnya penuh.");
+    if (mode === "create") {
+      setFeedback("Tambah mitra baru memerlukan akun mitra yang sudah dibuat di Supabase. Gunakan Edit setelah akun dan kafe tersedia.");
       return;
     }
+    const result = await saveAdminPartner({ partnerId: partnerId ?? "", accountId: values.linkedAccountId, name: values.name, address: values.address, description: values.description, openTime: values.openTime, closeTime: values.closeTime, capacity: Number(values.capacity), facilityIds: values.selectedFacilities, isPublished: values.isPublished });
+    if (!result.ok) { setFeedback(result.message); return; }
+    setFeedback(result.message);
     setPassword("");
     router.push("/admin/mitra");
     router.refresh();
@@ -285,6 +257,7 @@ export function AdminPartnerForm({
         <Link className={styles.backButton} href="/admin/mitra">Kembali ke Mitra</Link>
       </section>
 
+      {loadError && <p className={styles.formFeedback} role="alert">{loadError}</p>}
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <div className={styles.columns}>
           <section className={`${styles.card} ${styles.cafeCard}`} aria-labelledby="cafe-data-title">
@@ -408,7 +381,7 @@ export function AdminPartnerForm({
             <div className={styles.submitStack}>
               {feedback && <p className={styles.formFeedback} role="alert">{feedback}</p>}
               <button className={styles.submitButton} type="submit">{mode === "create" ? "Simpan Mitra" : "Simpan Perubahan"}</button>
-              <p className={styles.submitNote}>Data simulasi tersimpan di browser ini. Akun nyata dan foto belum dikirim ke Supabase.</p>
+              <p className={styles.submitNote}>Perubahan data kafe, kapasitas, jam, fasilitas, akun, dan status listing disimpan ke Supabase.</p>
             </div>
           </div>
         </div>

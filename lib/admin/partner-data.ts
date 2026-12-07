@@ -2,6 +2,7 @@ export type PartnerListingStatus = "Aktif" | "Nonaktif";
 
 export type AdminPartner = {
   id: string;
+  accountId?: string;
   name: string;
   location: string;
   email: string;

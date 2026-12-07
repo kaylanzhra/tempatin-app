@@ -1,34 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
-import { demoAdminPartners, readDemoAdminPartners } from "@/lib/admin/partner-data";
+import type { AdminPartner } from "@/lib/admin/partner-data";
 import styles from "./partner-database.module.css";
 
 const PAGE_SIZE = 5;
-const locations = [...new Set(["Jatinangor", ...demoAdminPartners.map((partner) => partner.location.split(",")[0])])];
-
-export function PartnerDatabase() {
-  const [partners, setPartners] = useState(demoAdminPartners);
+export function PartnerDatabase({ initialPartners, error }: { initialPartners: AdminPartner[]; error: string | null }) {
+  const [partners] = useState(initialPartners);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("Semua status");
   const [locationFilter, setLocationFilter] = useState("Jatinangor");
   const [page, setPage] = useState(1);
 
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      const storedPartners = readDemoAdminPartners();
-      if (storedPartners) setPartners(storedPartners);
-    }, 0);
-    return () => window.clearTimeout(timeoutId);
-  }, []);
+  const locations = [...new Set(["Semua lokasi", ...partners.map((partner) => partner.location.split(",")[0])])];
 
   const filteredPartners = useMemo(() => partners.filter((partner) => {
     const searchValue = `${partner.name} ${partner.location} ${partner.email}`.toLocaleLowerCase("id-ID");
     const matchesQuery = searchValue.includes(query.trim().toLocaleLowerCase("id-ID"));
     const matchesStatus = statusFilter === "Semua status" || partner.status === statusFilter;
-    const matchesLocation = locationFilter === "Jatinangor" || partner.location.startsWith(locationFilter);
+    const matchesLocation = locationFilter === "Semua lokasi" || partner.location.startsWith(locationFilter);
     return matchesQuery && matchesStatus && matchesLocation;
   }), [partners, query, statusFilter, locationFilter]);
 
@@ -73,8 +65,9 @@ export function PartnerDatabase() {
         </label>
       </section>
 
-      <section className={styles.metrics} aria-label="Ringkasan mitra simulasi">
-        <SummaryCard label="Total mitra" value={partners.length} description="Dibuat manual oleh admin" />
+      {error && <p role="alert">{error}</p>}
+      <section className={styles.metrics} aria-label="Ringkasan mitra">
+        <SummaryCard label="Total mitra" value={partners.length} description="Data dari Supabase" />
         <SummaryCard label="Listing aktif" value={activeCount} description="Tampil di Jelajah Tempat" />
         <SummaryCard label="Listing nonaktif" value={inactiveCount} description="Tidak menerima reservasi baru" />
       </section>
