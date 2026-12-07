@@ -30,6 +30,9 @@ type ReservationRow = {
   party_size: number;
   area_preference: string | null;
   notes: string | null;
+  deposit_total: number | null;
+  platform_fee_total: number | null;
+  total_amount: number | null;
   status: string | null;
 };
 
@@ -69,7 +72,7 @@ export async function getUserBookings() {
 
   const { data: reservations, error: reservationsError } = await supabase
     .from("reservations")
-    .select("id,booking_code,cafe_id,start_at,end_at,party_size,area_preference,notes,status")
+    .select("id,booking_code,cafe_id,start_at,end_at,party_size,area_preference,notes,deposit_total,platform_fee_total,total_amount,status")
     .eq("user_id", user.id)
     .order("start_at", { ascending: false })
     .returns<ReservationRow[]>();
@@ -103,8 +106,8 @@ export async function getUserBookings() {
         time: timeLabel(reservation.start_at, reservation.end_at),
         guests: Number(reservation.party_size) || 0,
         area: reservation.area_preference || "Bebas",
-        deposit: 0,
-        total: 0,
+        deposit: Number(reservation.deposit_total) || 0,
+        total: Number(reservation.total_amount) || 0,
         startAt: reservation.start_at,
         endAt: reservation.end_at,
         notes: reservation.notes || "Tidak ada catatan",

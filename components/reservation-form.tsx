@@ -6,6 +6,7 @@ import Link from "next/link";
 import { CafeImage } from "@/components/cafe-image";
 import type { CafeListing } from "@/lib/cafe-search-data";
 import { writeDemoDraft } from "@/lib/demo-bookings";
+import { createReservation } from "@/app/reservasi/actions";
 
 const rupiah = (amount: number) => `Rp${new Intl.NumberFormat("id-ID").format(amount)}`;
 
@@ -14,7 +15,7 @@ export function ReservationForm({ cafe, userId }: { cafe: CafeListing; userId: s
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     const form = new FormData(event.currentTarget);
@@ -56,14 +57,30 @@ export function ReservationForm({ cafe, userId }: { cafe: CafeListing; userId: s
     const now = new Date();
     const endTime = addHours(startTime, durationHours);
     const code = createBookingCode(now);
-    try { writeDemoDraft(userId, {
+    const startAt = new Date(`${date}T${startTime}:00+07:00`);
+    const endAt = new Date(startAt.getTime() + durationHours * 60 * 60 * 1000);
+    const booking = {
       reservationId: code, cafeId: cafe.id, cafeName: cafe.name, location: cafe.address,
       reservationStatus: "Menunggu Pembayaran", paymentStatus: "pending", reservationDate: date,
       startTime, endTime, durationHours, guestCount, seatingArea, customerNote,
       depositPerGuest, initialDeposit, platformFee, totalPayment: initialDeposit + platformFee,
       depositUsed: 0, remainingDeposit: initialDeposit, paymentTimestamp: null,
       expiresAt: "", paymentMethod: "QRIS simulasi",
-    }); } catch { setMessage("Rencana belum tersimpan di browser. Periksa ruang penyimpanan lalu coba lagi."); return; }
+    } as const;
+    const result = await createReservation({
+      cafeId: cafe.id,
+      bookingCode: code,
+      startAt: startAt.toISOString(),
+      endAt: endAt.toISOString(),
+      partySize: guestCount,
+      areaPreference: seatingArea,
+      notes: customerNote,
+      depositTotal: initialDeposit,
+      platformFeeTotal: platformFee,
+      totalAmount: initialDeposit + platformFee,
+    });
+    if (!result.ok) { setMessage(result.error ?? "Reservasi belum tersimpan. Coba lagi."); return; }
+    try { writeDemoDraft(userId, booking); } catch { /* The database record is already durable. */ }
     setBusy(true);
     router.push(`/reservasi/konfirmasi?booking=${encodeURIComponent(code)}`);
   }
