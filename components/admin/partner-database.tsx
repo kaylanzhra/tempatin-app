@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
-import { demoAdminPartners, type AdminPartner, type PartnerListingStatus } from "@/lib/admin/partner-data";
+import { demoAdminPartners, readDemoAdminPartners } from "@/lib/admin/partner-data";
 import styles from "./partner-database.module.css";
 
 const PAGE_SIZE = 5;
@@ -14,8 +15,14 @@ export function PartnerDatabase() {
   const [statusFilter, setStatusFilter] = useState("Semua status");
   const [locationFilter, setLocationFilter] = useState("Jatinangor");
   const [page, setPage] = useState(1);
-  const [dialogPartner, setDialogPartner] = useState<AdminPartner | null>(null);
-  const [dialogMode, setDialogMode] = useState<"add" | "edit">("add");
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      const storedPartners = readDemoAdminPartners();
+      if (storedPartners) setPartners(storedPartners);
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
 
   const filteredPartners = useMemo(() => partners.filter((partner) => {
     const searchValue = `${partner.name} ${partner.location} ${partner.email}`.toLocaleLowerCase("id-ID");
@@ -35,35 +42,6 @@ export function PartnerDatabase() {
     setPage(1);
   }
 
-  function openAddDialog() {
-    setDialogMode("add");
-    setDialogPartner({ id: `mitra-${Date.now()}`, name: "", location: "", email: "", capacity: 0, status: "Aktif" });
-  }
-
-  function openEditDialog(partner: AdminPartner) {
-    setDialogMode("edit");
-    setDialogPartner(partner);
-  }
-
-  function savePartner(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!dialogPartner) return;
-    const formData = new FormData(event.currentTarget);
-    const nextPartner: AdminPartner = {
-      ...dialogPartner,
-      name: String(formData.get("name") ?? "").trim(),
-      location: String(formData.get("location") ?? "").trim(),
-      email: String(formData.get("email") ?? "").trim(),
-      capacity: Number(formData.get("capacity")),
-      status: String(formData.get("status")) as PartnerListingStatus,
-    };
-    setPartners((current) => dialogMode === "add"
-      ? [...current, nextPartner]
-      : current.map((partner) => partner.id === nextPartner.id ? nextPartner : partner));
-    setDialogPartner(null);
-    setPage(1);
-  }
-
   return (
     <div className={styles.content}>
       <section className={styles.intro} aria-labelledby="partner-title">
@@ -71,9 +49,9 @@ export function PartnerDatabase() {
           <h1 id="partner-title">Database Mitra</h1>
           <p>Semua mitra kafe, akun terhubung, dan status listing dalam satu tempat.</p>
         </div>
-        <button className={styles.primaryAction} type="button" onClick={openAddDialog}>
+        <Link className={styles.primaryAction} href="/admin/mitra/tambah">
           <Icon name="plus" /> Tambah Mitra
-        </button>
+        </Link>
       </section>
 
       <section className={styles.filters} aria-label="Cari dan filter mitra">
@@ -116,7 +94,7 @@ export function PartnerDatabase() {
                   <td>{partner.email}</td>
                   <td>{partner.capacity} kursi</td>
                   <td><span className={partner.status === "Aktif" ? styles.statusActive : styles.statusInactive}>{partner.status}</span></td>
-                  <td><button className={styles.editAction} type="button" onClick={() => openEditDialog(partner)}>Edit <span aria-hidden="true">→</span></button></td>
+                  <td><Link className={styles.editAction} href={`/admin/mitra/edit?id=${encodeURIComponent(partner.id)}`}>Edit <span aria-hidden="true">→</span></Link></td>
                 </tr>
               ))}
               {visiblePartners.length === 0 && <tr><td className={styles.emptyState} colSpan={5}>Mitra tidak ditemukan. Coba ubah kata pencarian atau filter.</td></tr>}
@@ -134,21 +112,6 @@ export function PartnerDatabase() {
 
       <footer className={styles.footer}><span>© 2026 Tempat.In · Ruang Admin</span><span>Find. Book. Chill.</span></footer>
 
-      {dialogPartner && (
-        <div className={styles.dialogBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDialogPartner(null); }}>
-          <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="partner-dialog-title">
-            <div className={styles.dialogHeading}><div><h2 id="partner-dialog-title">{dialogMode === "add" ? "Tambah mitra" : "Edit mitra"}</h2><p>Data ini hanya tersimpan selama sesi demo.</p></div><button type="button" onClick={() => setDialogPartner(null)} aria-label="Tutup">×</button></div>
-            <form className={styles.partnerForm} onSubmit={savePartner}>
-              <label>Nama kafe<input name="name" required defaultValue={dialogPartner.name} /></label>
-              <label>Lokasi<input name="location" required defaultValue={dialogPartner.location} /></label>
-              <label>Email akun mitra<input name="email" type="email" required defaultValue={dialogPartner.email} /></label>
-              <label>Kapasitas kursi<input name="capacity" type="number" min="1" required defaultValue={dialogPartner.capacity || ""} /></label>
-              <label>Status listing<select name="status" defaultValue={dialogPartner.status}><option>Aktif</option><option>Nonaktif</option></select></label>
-              <div className={styles.dialogActions}><button type="button" onClick={() => setDialogPartner(null)}>Batal</button><button type="submit">Simpan simulasi</button></div>
-            </form>
-          </section>
-        </div>
-      )}
     </div>
   );
 }
