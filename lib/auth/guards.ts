@@ -22,6 +22,6 @@ export async function requireRole(role: AccountRole, currentPath: string) {
   if (!profile?.isActive) redirect("/login?status=akun-tidak-aktif");
   if (profile.role !== role) redirect(roleDestinations[profile.role]);
 
-  return profile;
+  return { ...profile, userId: user.id };
 }
 
