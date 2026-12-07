@@ -1,0 +1,95 @@
+.main { min-height: calc(100dvh - 44px); padding: 16px 22px 16px; }
+.content { width: 100%; max-width: 1500px; margin: 0 auto; }
+.heading { margin-bottom: 14px; }
+.heading h1 { color: #353129; font-size: 20px; font-weight: 750; letter-spacing: -.035em; line-height: 1.2; }
+.heading p { margin-top: 6px; color: #837b71; font-size: 10px; line-height: 1.5; }
+.filterCard, .logCard { border: 1px solid #ece4da; border-radius: 10px; background: #fff; }
+.filterCard { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(150px, .72fr) minmax(135px, .58fr); gap: 8px; margin-bottom: 12px; padding: 7px 9px; }
+.filterCard input, .filterCard select { width: 100%; min-width: 0; height: 30px; border: 1px solid #ece4da; border-radius: 7px; outline: 0; background: #fff; padding: 0 10px; color: #315448; font: inherit; font-size: 8px; }
+.filterCard input { color: #353129; }
+.filterCard input::placeholder { color: #a1988c; opacity: 1; }
+.filterCard input:focus, .filterCard select:focus { border-color: #8d6b40; box-shadow: 0 0 0 2px rgb(141 107 64 / 12%); }
+.filterCard .dateInput { color: #315448; font-weight: 650; }
+.logCard { display: flex; flex-direction: column; padding: 12px 13px 11px; }
+.cardHeading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 11px; }
+.cardHeading h2 { color: #353129; font-size: 13px; font-weight: 720; letter-spacing: -.015em; line-height: 1.3; }
+.cardHeading span { flex: 0 0 auto; color: #837b71; font-size: 7px; }
+.tableScroller { width: 100%; overflow-x: auto; border-radius: 6px; outline-offset: 3px; }
+.table { width: 100%; min-width: 680px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.table th { height: 27px; background: #f6f1e8; padding: 0 9px; color: #71695f; font-size: 7px; font-weight: 700; text-align: left; white-space: nowrap; }
+.table th:first-child { width: 16%; border-radius: 7px 0 0 7px; }
+.table th:nth-child(2) { width: 16%; }
+.table th:nth-child(3) { width: 22%; }
+.table th:nth-child(4) { width: 26%; }
+.table th:last-child { width: 20%; border-radius: 0 7px 7px 0; }
+.table td { height: 40px; border-bottom: 1px solid #eee8df; padding: 5px 9px; color: #514c45; font-size: 7px; line-height: 1.35; vertical-align: middle; overflow-wrap: anywhere; }
+.table tbody tr:last-child td { border-bottom-color: #eee8df; }
+.timeCell strong { display: block; color: #353129; font-size: 7px; font-weight: 700; white-space: nowrap; }
+.timeCell small { display: block; margin-top: 2px; color: #938a7e; font-size: 6px; }
+.roleChange { color: #8d6b40; font-weight: 700; }
+.emptyState { height: 110px !important; color: #837b71 !important; text-align: center; }
+.cardFooter { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.summary { display: grid; gap: 7px; color: #837b71; font-size: 7px; }
+.summary small { color: #837b71; font-size: 6px; line-height: 1.45; }
+.pagination { display: flex; align-items: center; gap: 5px; color: #837b71; font-size: 7px; white-space: nowrap; }
+.pagination button { min-height: 26px; border: 1px solid #ece4da; border-radius: 7px; background: white; padding: 0 9px; color: #315448; font: inherit; font-size: 7px; font-weight: 650; cursor: pointer; }
+.pagination button:hover:not(:disabled) { background: #f7f2e9; }
+.pagination button:disabled { color: #aaa39a; cursor: not-allowed; }
+.footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 24px; border-top: 1px solid #ece4da; padding-top: 11px; color: #837b71; font-size: 7px; }
+.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+@media (min-width: 1400px) {
+  .main { padding: 24px 36px 20px; }
+  .heading h1 { font-size: 28px; }
+  .heading p { font-size: 13px; }
+  .filterCard { gap: 12px; margin-bottom: 16px; padding: 9px 12px; }
+  .filterCard input, .filterCard select { height: 38px; font-size: 11px; }
+  .logCard { border-radius: 14px; padding: 18px 20px 16px; }
+  .cardHeading { margin-bottom: 15px; }
+  .cardHeading h2 { font-size: 17px; }
+  .cardHeading span { font-size: 10px; }
+  .table { min-width: 760px; }
+  .table th { height: 34px; font-size: 9px; }
+  .table td { height: 51px; font-size: 9px; }
+  .timeCell strong { font-size: 9px; }
+  .timeCell small { font-size: 8px; }
+  .summary { font-size: 9px; }
+  .summary small { font-size: 8px; }
+  .pagination { font-size: 9px; }
+  .pagination button { min-height: 32px; padding: 0 12px; font-size: 9px; }
+  .footer { font-size: 9px; }
+}
+
+@media (max-width: 1024px) {
+  .main { min-height: calc(100dvh - 70px); padding: 22px 24px; }
+  .filterCard { grid-template-columns: 1fr; gap: 8px; padding: 10px; }
+  .filterCard input, .filterCard select { height: 38px; font-size: 10px; }
+  .logCard { padding: 14px 12px 12px; }
+  .cardHeading h2 { font-size: 15px; }
+  .cardHeading span { font-size: 9px; }
+  .table { min-width: 740px; }
+  .table th { height: 34px; font-size: 9px; }
+  .table td { height: 48px; font-size: 9px; }
+  .timeCell strong { font-size: 9px; }
+  .timeCell small { font-size: 8px; }
+  .summary { font-size: 9px; }
+  .summary small { font-size: 8px; }
+  .pagination { font-size: 9px; }
+  .pagination button { min-height: 32px; font-size: 9px; }
+}
+
+@media (max-width: 560px) {
+  .main { padding: 18px 14px; }
+  .heading { margin-bottom: 13px; }
+  .heading h1 { font-size: 24px; }
+  .heading p { font-size: 11px; }
+  .filterCard { margin-bottom: 12px; }
+  .filterCard input, .filterCard select { height: 40px; font-size: 11px; }
+  .logCard { border-radius: 11px; padding: 14px 11px 12px; }
+  .cardHeading { align-items: flex-start; }
+  .cardHeading h2 { font-size: 14px; }
+  .cardHeading span { max-width: 45%; text-align: right; }
+  .cardFooter { align-items: flex-start; flex-direction: column; }
+  .pagination { align-self: flex-end; }
+  .footer { align-items: flex-start; flex-direction: column; gap: 7px; font-size: 9px; }
+}
