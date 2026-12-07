@@ -11,7 +11,7 @@ export function PartnerDatabase({ initialPartners, error }: { initialPartners: A
   const [partners] = useState(initialPartners);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("Semua status");
-  const [locationFilter, setLocationFilter] = useState("Jatinangor");
+  const [locationFilter, setLocationFilter] = useState("Semua lokasi");
   const [page, setPage] = useState(1);
 
   const locations = [...new Set(["Semua lokasi", ...partners.map((partner) => partner.location.split(",")[0])])];
