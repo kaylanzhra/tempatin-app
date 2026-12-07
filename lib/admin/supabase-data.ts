@@ -34,9 +34,13 @@ export async function getAdminPartners(): Promise<{ partners: AdminPartner[]; ac
     supabase.from("cafe_facilities").select("cafe_id,facility_id,facilities(id,name)").returns<Array<{ cafe_id: string; facility_id: string; facilities: { id: string; name: string } | { id: string; name: string }[] | null }>>(),
   ]);
 
-  if (cafesResult.error || profilesResult.error || capacityResult.error || hoursResult.error || facilitiesResult.error) {
+  if (cafesResult.error) {
     console.error("Gagal mengambil database mitra:", cafesResult.error?.message ?? profilesResult.error?.message ?? capacityResult.error?.message ?? hoursResult.error?.message ?? facilitiesResult.error?.message);
-    return { partners: [], accounts: [], error: "Database mitra belum dapat dimuat. Coba muat ulang halaman." };
+    return { partners: [], accounts: [], error: "Daftar kafe belum dapat dimuat. Pastikan policy admin Supabase sudah diterapkan." };
+  }
+
+  if (profilesResult.error || capacityResult.error || hoursResult.error || facilitiesResult.error) {
+    console.error("Detail database mitra belum lengkap:", profilesResult.error?.message ?? capacityResult.error?.message ?? hoursResult.error?.message ?? facilitiesResult.error?.message);
   }
 
   const profiles = new Map((profilesResult.data ?? []).map((profile) => [profile.id, profile]));
