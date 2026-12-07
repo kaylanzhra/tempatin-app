@@ -4,15 +4,11 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type CreateReservationInput = {
   cafeId: string;
-  bookingCode: string;
   startAt: string;
   endAt: string;
   partySize: number;
   areaPreference: string;
   notes: string;
-  depositTotal: number;
-  platformFeeTotal: number;
-  totalAmount: number;
 };
 
 export async function createReservation(input: CreateReservationInput) {
@@ -22,19 +18,14 @@ export async function createReservation(input: CreateReservationInput) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Sesi pengguna tidak ditemukan. Silakan masuk lagi." };
 
-  const { error } = await supabase.from("reservations").insert({
-    user_id: user.id,
-    cafe_id: input.cafeId,
-    booking_code: input.bookingCode,
-    start_at: input.startAt,
-    end_at: input.endAt,
-    party_size: input.partySize,
-    area_preference: input.areaPreference,
-    notes: input.notes || null,
-    deposit_total: input.depositTotal,
-    platform_fee_total: input.platformFeeTotal,
-    total_amount: input.totalAmount,
-    status: "pending_payment",
+  const { data: reservationId, error } = await supabase.rpc("create_reservation", {
+    p_cafe_id: input.cafeId,
+    p_start_at: input.startAt,
+    p_end_at: input.endAt,
+    p_party_size: input.partySize,
+    p_request_key: crypto.randomUUID(),
+    p_area_preference: input.areaPreference === "Bebas" ? null : input.areaPreference.toLowerCase(),
+    p_notes: input.notes || "",
   });
 
   if (error) {
@@ -42,7 +33,18 @@ export async function createReservation(input: CreateReservationInput) {
     return { ok: false, error: "Reservasi belum tersimpan. Coba lagi." };
   }
 
-  return { ok: true };
+  const { data: reservation, error: lookupError } = await supabase
+    .from("reservations")
+    .select("id,booking_code")
+    .eq("id", reservationId)
+    .eq("user_id", user.id)
+    .single();
+  if (lookupError || !reservation) {
+    console.error("Reservasi berhasil dibuat tetapi kode tidak ditemukan:", lookupError?.message);
+    return { ok: false, error: "Reservasi dibuat, tetapi kode reservasi belum dapat dimuat." };
+  }
+
+  return { ok: true, bookingCode: reservation.booking_code, reservationId: reservation.id };
 }
 
 export async function confirmSimulatedPayment(input: { bookingCode: string; amount: number }) {
@@ -68,40 +70,13 @@ export async function confirmSimulatedPayment(input: { bookingCode: string; amou
     return { ok: false, error: "Nominal pembayaran tidak sesuai data reservasi." };
   }
 
-  const { data: existingPayment, error: paymentLookupError } = await supabase
-    .from("payments")
-    .select("id,status,amount")
-    .eq("reservation_id", reservation.id)
-    .eq("status", "succeeded")
-    .maybeSingle();
-  if (paymentLookupError) {
-    console.error("Gagal memeriksa pembayaran reservasi:", paymentLookupError.message);
-    return { ok: false, error: "Status pembayaran belum dapat diperiksa." };
-  }
-
-  if (!existingPayment) {
-    const { error: paymentError } = await supabase.from("payments").insert({
-      reservation_id: reservation.id,
-      amount: input.amount,
-      status: "succeeded",
-      is_simulation: true,
-    });
-    if (paymentError) {
-      console.error("Gagal menyimpan pembayaran reservasi:", paymentError.message);
-      return { ok: false, error: "Pembayaran berhasil secara simulasi, tetapi belum tersimpan." };
-    }
-  }
-
-  if (reservation.status !== "confirmed") {
-    const { error: updateError } = await supabase
-      .from("reservations")
-      .update({ status: "confirmed" })
-      .eq("id", reservation.id)
-      .eq("user_id", user.id);
-    if (updateError) {
-      console.error("Gagal mengonfirmasi reservasi:", updateError.message);
-      return { ok: false, error: "Pembayaran tersimpan, tetapi status reservasi belum diperbarui." };
-    }
+  const { data: paymentStatus, error: paymentError } = await supabase.rpc("simulate_payment", {
+    p_reservation_id: reservation.id,
+    p_success: true,
+  });
+  if (paymentError || paymentStatus !== "succeeded") {
+    console.error("Gagal menyimpan pembayaran simulasi:", paymentError?.message ?? paymentStatus);
+    return { ok: false, error: paymentError?.message || "Pembayaran simulasi belum dapat disimpan." };
   }
 
   return { ok: true };

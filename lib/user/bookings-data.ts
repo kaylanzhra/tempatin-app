@@ -31,7 +31,7 @@ type ReservationRow = {
   area_preference: string | null;
   notes: string | null;
   deposit_total: number | null;
-  platform_fee_total: number | null;
+  platform_fee_snapshot: number | null;
   total_amount: number | null;
   status: string | null;
 };
@@ -72,7 +72,7 @@ export async function getUserBookings() {
 
   const { data: reservations, error: reservationsError } = await supabase
     .from("reservations")
-    .select("id,booking_code,cafe_id,start_at,end_at,party_size,area_preference,notes,deposit_total,platform_fee_total,total_amount,status")
+    .select("id,booking_code,cafe_id,start_at,end_at,party_size,area_preference,notes,deposit_per_person_snapshot,deposit_total,platform_fee_snapshot,total_amount,status")
     .eq("user_id", user.id)
     .order("start_at", { ascending: false })
     .returns<ReservationRow[]>();

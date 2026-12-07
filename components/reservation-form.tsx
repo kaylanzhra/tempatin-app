@@ -54,11 +54,19 @@ export function ReservationForm({ cafe, userId }: { cafe: CafeListing; userId: s
       return;
     }
     const initialDeposit = depositPerGuest * guestCount;
-    const now = new Date();
     const endTime = addHours(startTime, durationHours);
-    const code = createBookingCode(now);
     const startAt = new Date(`${date}T${startTime}:00+07:00`);
     const endAt = new Date(startAt.getTime() + durationHours * 60 * 60 * 1000);
+    const result = await createReservation({
+      cafeId: cafe.id,
+      startAt: startAt.toISOString(),
+      endAt: endAt.toISOString(),
+      partySize: guestCount,
+      areaPreference: seatingArea,
+      notes: customerNote,
+    });
+    if (!result.ok) { setMessage(result.error ?? "Reservasi belum tersimpan. Coba lagi."); return; }
+    const code = result.bookingCode;
     const booking = {
       reservationId: code, cafeId: cafe.id, cafeName: cafe.name, location: cafe.address,
       reservationStatus: "Menunggu Pembayaran", paymentStatus: "pending", reservationDate: date,
@@ -67,19 +75,6 @@ export function ReservationForm({ cafe, userId }: { cafe: CafeListing; userId: s
       depositUsed: 0, remainingDeposit: initialDeposit, paymentTimestamp: null,
       expiresAt: "", paymentMethod: "QRIS simulasi",
     } as const;
-    const result = await createReservation({
-      cafeId: cafe.id,
-      bookingCode: code,
-      startAt: startAt.toISOString(),
-      endAt: endAt.toISOString(),
-      partySize: guestCount,
-      areaPreference: seatingArea,
-      notes: customerNote,
-      depositTotal: initialDeposit,
-      platformFeeTotal: platformFee,
-      totalAmount: initialDeposit + platformFee,
-    });
-    if (!result.ok) { setMessage(result.error ?? "Reservasi belum tersimpan. Coba lagi."); return; }
     try { writeDemoDraft(userId, booking); } catch { /* The database record is already durable. */ }
     setBusy(true);
     router.push(`/reservasi/konfirmasi?booking=${encodeURIComponent(code)}`);
@@ -118,9 +113,4 @@ function fitsHours(start: string, duration: number, open: string, close: string)
 function addHours(value: string, duration: number) {
   const total = (minutes(value) + duration * 60) % (24 * 60);
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-}
-function createBookingCode(now: Date) {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", year: "2-digit", month: "2-digit", day: "2-digit" }).formatToParts(now);
-  const codeDate = `${parts.find((part) => part.type === "year")?.value}${parts.find((part) => part.type === "month")?.value}${parts.find((part) => part.type === "day")?.value}`;
-  return `TI-${codeDate}-${String(Math.floor(Math.random() * 900_000) + 100_000)}`;
 }
