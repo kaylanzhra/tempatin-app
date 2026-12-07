@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import { SessionManager } from "@/components/auth/session-manager";
 import "./globals.css";
 
@@ -24,7 +25,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><SessionManager>{children}</SessionManager></body>
+      <body className="min-h-full flex flex-col">
+        <Suspense fallback={<SessionLoadingFallback />}>
+          <SessionManager>{children}</SessionManager>
+        </Suspense>
+      </body>
     </html>
+  );
+}
+
+function SessionLoadingFallback() {
+  return (
+    <main className="grid min-h-dvh place-items-center bg-cream px-5">
+      <p className="text-sm text-muted" role="status">Memeriksa sesi...</p>
+    </main>
   );
 }
