@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { ActivityLog } from "@/components/admin/activity-log";
 import { requireRole } from "@/lib/auth/guards";
+import { getPersistentAdminActivityLogs } from "@/lib/admin/activity-log-server";
+import { createAdminServiceClient, missingAdminConfigMessage } from "@/lib/admin/user-accounts-data";
 
 export const metadata: Metadata = {
   title: "Log Aktivitas | Tempat.In",
@@ -11,10 +13,12 @@ export const metadata: Metadata = {
 export default async function AdminActivityLogPage() {
   const profile = await requireRole("admin", "/admin/log-aktivitas");
   const adminName = profile.fullName?.trim() || "Admin Tempat.In";
+  const service = createAdminServiceClient();
+  const result = service ? await getPersistentAdminActivityLogs(service) : { logs: [], error: missingAdminConfigMessage() };
 
   return (
-    <AdminShell adminName={adminName} currentPage="Log Aktivitas" currentPath="/admin/log-aktivitas" compact tabletDrawer>
-      <ActivityLog />
+    <AdminShell adminName={adminName} currentPage="Log Aktivitas" currentPath="/admin/log-aktivitas" compact tabletDrawer showSimulationBadge={false}>
+      <ActivityLog initialLogs={result.logs} loadError={result.error} />
     </AdminShell>
   );
 }

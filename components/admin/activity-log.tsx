@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { ADMIN_ACTIVITY_PAGE_SIZE, demoAdminActivityLogs, readAdminActivityLogs, type AdminActivityLog } from "@/lib/admin/activity-log-data";
+import { useMemo, useState } from "react";
+import type { PersistentAdminActivityLog } from "@/lib/admin/activity-log-server";
 import styles from "./activity-log.module.css";
 
-const INITIAL_DATE = "2026-11-24";
+const ADMIN_ACTIVITY_PAGE_SIZE = 6;
+type AdminActivityLog = PersistentAdminActivityLog;
 
 function localDateKey(value: string) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -44,17 +45,12 @@ function ActivityRow({ entry }: { entry: AdminActivityLog }) {
   );
 }
 
-export function ActivityLog() {
-  const [logs, setLogs] = useState(demoAdminActivityLogs);
+export function ActivityLog({ initialLogs, loadError }: { initialLogs: AdminActivityLog[]; loadError: string | null }) {
+  const [logs] = useState(initialLogs);
   const [query, setQuery] = useState("");
   const [actionFilter, setActionFilter] = useState("Semua tindakan");
-  const [dateFilter, setDateFilter] = useState(INITIAL_DATE);
+  const [dateFilter, setDateFilter] = useState("");
   const [page, setPage] = useState(1);
-
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => setLogs(readAdminActivityLogs()), 0);
-    return () => window.clearTimeout(timeoutId);
-  }, []);
 
   const actions = useMemo(() => [...new Set(logs.map((entry) => entry.action))].sort((first, second) => first.localeCompare(second, "id-ID")), [logs]);
   const filteredLogs = useMemo(() => {
@@ -82,6 +78,7 @@ export function ActivityLog() {
           <h1>Log Aktivitas</h1>
           <p>Telusuri siapa yang mengubah akun, data mitra, dan status listing.</p>
         </header>
+        {loadError && <p role="alert">Log aktivitas belum dapat dimuat: {loadError}</p>}
 
         <section className={styles.filterCard} aria-label="Filter aktivitas">
           <label className={styles.visuallyHidden} htmlFor="activity-search">Cari pelaku, objek, atau kode aktivitas</label>
@@ -135,7 +132,7 @@ export function ActivityLog() {
           <div className={styles.cardFooter}>
             <div className={styles.summary}>
               <span>Menampilkan {visibleLogs.length} dari {filteredLogs.length} aktivitas</span>
-              <small>Catatan aktivitas hanya dapat ditinjau melalui halaman ini.</small>
+              <small>Catatan aktivitas berasal dari perubahan tersimpan di Supabase.</small>
             </div>
             <nav className={styles.pagination} aria-label="Paginasi aktivitas">
               <button type="button" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page <= 1}>Sebelumnya</button>

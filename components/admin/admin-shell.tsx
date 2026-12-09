@@ -85,6 +85,7 @@ export function AdminShell({
   currentPath = "/admin",
   compact = false,
   tabletDrawer = false,
+  showSimulationBadge = true,
   children,
 }: {
   adminName: string;
@@ -92,6 +93,7 @@ export function AdminShell({
   currentPath?: string;
   compact?: boolean;
   tabletDrawer?: boolean;
+  showSimulationBadge?: boolean;
   children: ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -183,7 +185,7 @@ export function AdminShell({
             <p className={styles.breadcrumb}><span>Tempat.In</span><span>/</span><span>Admin</span><span>/</span><strong>{currentPage}</strong></p>
           </div>
           <div className={styles.adminIdentity}>
-            <span className={styles.simulationBadge}>Data simulasi</span>
+            {showSimulationBadge && <span className={styles.simulationBadge}>Data simulasi</span>}
             <span className={styles.avatar} aria-hidden="true">AD</span>
             <span className={styles.identityCopy}>
               <strong>{adminName}</strong>
