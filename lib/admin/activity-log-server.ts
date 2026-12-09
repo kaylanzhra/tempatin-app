@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { listAuthUsers } from "@/lib/admin/user-accounts-data";
 
 export type AdminActivityInput = {
   actorId: string;
@@ -58,7 +59,11 @@ export async function getPersistentAdminActivityLogs(
   const to = from + pageSize - 1;
   let builder = supabase
     .from("admin_activity_logs")
-    .select("id,created_at,action,object_label,result,actor:profiles!admin_activity_logs_actor_id_fkey(full_name,email)", { count: "exact" });
+    .select("id,actor_id,created_at,action,object_label,result,actor:profiles!admin_activity_logs_actor_id_fkey(full_name)", { count: "exact" });
+
+  const authUsersResult = await listAuthUsers(supabase);
+  if (authUsersResult.error) return { logs: [] as PersistentAdminActivityLog[], total: 0, actions: [] as string[], error: authUsersResult.error };
+  const authUsers = new Map(authUsersResult.users.map((user) => [user.id, user]));
 
   if (query.action && query.action !== "Semua tindakan") builder = builder.eq("action", query.action);
   const range = query.date ? dateRangeForJakarta(query.date) : null;
@@ -71,10 +76,14 @@ export async function getPersistentAdminActivityLogs(
       const { data: actors, error: actorSearchError } = await supabase
         .from("profiles")
         .select("id")
-        .or(`full_name.ilike.%${escaped}%,email.ilike.%${escaped}%`)
+        .ilike("full_name", `%${escaped}%`)
         .limit(100);
       if (actorSearchError) return { logs: [] as PersistentAdminActivityLog[], total: 0, actions: [] as string[], error: actorSearchError.message };
-      const actorIds = (actors ?? []).map((actor) => actor.id);
+      const profileActorIds = (actors ?? []).map((actor) => actor.id);
+      const authActorIds = authUsersResult.users
+        .filter((user) => user.email?.toLocaleLowerCase("id-ID").includes(escaped.toLocaleLowerCase("id-ID")))
+        .map((user) => user.id);
+      const actorIds = [...new Set([...profileActorIds, ...authActorIds])];
       const clauses = [`action.ilike.%${escaped}%`, `object_label.ilike.%${escaped}%`, `result.ilike.%${escaped}%`];
       if (actorIds.length) clauses.push(`actor_id.in.(${actorIds.join(",")})`);
       builder = builder.or(clauses.join(","));
@@ -93,7 +102,7 @@ export async function getPersistentAdminActivityLogs(
       return {
         id: entry.id,
         createdAt: entry.created_at,
-        actor: actor?.full_name || actor?.email || "Administrator",
+        actor: actor?.full_name || authUsers.get(entry.actor_id)?.email || "Administrator",
         action: entry.action,
         object: entry.object_label,
         result: entry.result,

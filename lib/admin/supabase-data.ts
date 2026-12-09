@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminServiceClient, listAuthUsers } from "./user-accounts-data";
 import type { AdminPartner } from "./partner-data";
 import type { AdminDashboardData } from "./dashboard-data";
 
@@ -26,16 +27,19 @@ export async function getAdminPartners(): Promise<{ partners: AdminPartner[]; ac
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { partners: [], accounts: [], error: "Koneksi Supabase belum dikonfigurasi." };
 
-  const [cafesResult, profilesResult, capacityResult, hoursResult, facilitiesResult] = await Promise.all([
-    supabase.from("cafes").select("id,partner_id,name,address,description,photo_url,listing_status").order("name"),
-    supabase.from("profiles").select("id,full_name,email").eq("role", "mitra"),
-    supabase.from("cafe_capacity").select("cafe_id,total_seats").returns<Array<{ cafe_id: string; total_seats: number | null }>>(),
-    supabase.from("cafe_operating_hours").select("cafe_id,open_time,close_time,is_closed").eq("is_closed", false).order("day_of_week"),
-    supabase.from("cafe_facilities").select("cafe_id,facility_id,facilities(id,name)").returns<Array<{ cafe_id: string; facility_id: string; facilities: { id: string; name: string } | { id: string; name: string }[] | null }>>(),
+  const adminService = createAdminServiceClient();
+  if (!adminService) return { partners: [], accounts: [], error: "Konfigurasi admin belum lengkap. Tambahkan SUPABASE_SERVICE_ROLE_KEY hanya di environment server." };
+  const [{ users, error: usersError }, cafesResult, profilesResult, capacityResult, hoursResult, facilitiesResult] = await Promise.all([
+    listAuthUsers(adminService),
+    adminService.from("cafes").select("id,partner_id,name,address,description,photo_url,listing_status").order("name"),
+    adminService.from("profiles").select("id,full_name,role").eq("role", "mitra"),
+    adminService.from("cafe_capacity").select("cafe_id,total_seats").returns<Array<{ cafe_id: string; total_seats: number | null }>>(),
+    adminService.from("cafe_operating_hours").select("cafe_id,open_time,close_time,is_closed").eq("is_closed", false).order("day_of_week"),
+    adminService.from("cafe_facilities").select("cafe_id,facility_id,facilities(id,name)").returns<Array<{ cafe_id: string; facility_id: string; facilities: { id: string; name: string } | { id: string; name: string }[] | null }>>(),
   ]);
 
-  if (cafesResult.error) {
-    console.error("Gagal mengambil database mitra:", cafesResult.error?.message ?? profilesResult.error?.message ?? capacityResult.error?.message ?? hoursResult.error?.message ?? facilitiesResult.error?.message);
+  if (usersError || cafesResult.error) {
+    console.error("Gagal mengambil database mitra:", usersError ?? cafesResult.error?.message ?? profilesResult.error?.message ?? capacityResult.error?.message ?? hoursResult.error?.message ?? facilitiesResult.error?.message);
     return { partners: [], accounts: [], error: "Daftar kafe belum dapat dimuat. Pastikan policy admin Supabase sudah diterapkan." };
   }
 
@@ -44,6 +48,7 @@ export async function getAdminPartners(): Promise<{ partners: AdminPartner[]; ac
   }
 
   const profiles = new Map((profilesResult.data ?? []).map((profile) => [profile.id, profile]));
+  const authUsers = new Map((users ?? []).map((user) => [user.id, user]));
   const capacities = new Map((capacityResult.data ?? []).map((row) => [row.cafe_id, Number(row.total_seats) || 0]));
   const hours = new Map<string, { openTime: string; closeTime: string }>();
   for (const row of hoursResult.data ?? []) {
@@ -56,7 +61,7 @@ export async function getAdminPartners(): Promise<{ partners: AdminPartner[]; ac
   }
 
   return {
-    accounts: (profilesResult.data ?? []).map((profile) => ({ id: profile.id, name: profile.full_name ?? "Mitra", email: profile.email ?? "" })),
+    accounts: (profilesResult.data ?? []).map((profile) => ({ id: profile.id, name: profile.full_name ?? "Mitra", email: authUsers.get(profile.id)?.email ?? "" })),
     partners: ((cafesResult.data ?? []) as CafeRow[]).map((cafe) => {
       const profile = cafe.partner_id ? profiles.get(cafe.partner_id) : undefined;
       const opening = hours.get(cafe.id);
@@ -65,7 +70,7 @@ export async function getAdminPartners(): Promise<{ partners: AdminPartner[]; ac
         accountId: cafe.partner_id ?? undefined,
         name: cafe.name,
         location: cafe.address,
-        email: profile?.email ?? "",
+        email: profile ? authUsers.get(profile.id)?.email ?? "" : "",
         managerName: profile?.full_name ?? "",
         description: cafe.description ?? "",
         openTime: opening?.openTime ?? "08:00",

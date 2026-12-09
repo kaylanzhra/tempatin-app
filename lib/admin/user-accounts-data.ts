@@ -18,7 +18,6 @@ export type AdminCafeOption = { id: string; name: string; partnerId: string | nu
 type ProfileRow = {
   id: string;
   full_name: string | null;
-  email: string | null;
   role: string | null;
   is_active: boolean | null;
   created_at: string | null;
@@ -42,7 +41,7 @@ export function missingAdminConfigMessage() {
   return `Konfigurasi admin belum lengkap. Tambahkan ${serviceRoleKeyName} hanya di environment server.`;
 }
 
-async function listAuthUsers(supabase: SupabaseClient) {
+export async function listAuthUsers(supabase: SupabaseClient) {
   const users = [] as Array<Awaited<ReturnType<typeof supabase.auth.admin.listUsers>>["data"]["users"][number]>;
   const perPage = 1000;
   for (let page = 1; page <= 20; page += 1) {
@@ -64,7 +63,7 @@ export async function getAdminUserAccounts(): Promise<{
 
   const [{ users, error: usersError }, profilesResult, cafesResult] = await Promise.all([
     listAuthUsers(supabase),
-    supabase.from("profiles").select("id,full_name,email,role,is_active,created_at"),
+    supabase.from("profiles").select("id,full_name,role,is_active,created_at"),
     supabase.from("cafes").select("id,name,partner_id").order("name"),
   ]);
   if (usersError || profilesResult.error || cafesResult.error) {
@@ -79,7 +78,7 @@ export async function getAdminUserAccounts(): Promise<{
   const cafes = (cafesResult.data as CafeRow[]).map((cafe) => ({ id: cafe.id, name: cafe.name, partnerId: cafe.partner_id }));
   const accounts = users.map((user): AdminAccount => {
     const profile = profiles.get(user.id);
-    const email = user.email ?? profile?.email ?? "";
+    const email = user.email ?? "";
     return {
       id: user.id,
       name: profile?.full_name?.trim() || (typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "") || email.split("@")[0] || "Tanpa nama",

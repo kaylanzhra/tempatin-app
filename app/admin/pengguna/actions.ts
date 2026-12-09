@@ -61,7 +61,7 @@ export async function createAdminAccount(formData: FormData): Promise<ActionResu
   if (authError || !authData.user) return { ok: false, error: authError?.message ?? "Identitas Auth belum dapat dibuat." };
 
   const userId = authData.user.id;
-  const profileResult = await service.from("profiles").upsert({ id: userId, full_name: fullName, email, role: selectedRole, is_active: isActive }, { onConflict: "id" });
+  const profileResult = await service.from("profiles").upsert({ id: userId, full_name: fullName, role: selectedRole, is_active: isActive }, { onConflict: "id" });
   if (profileResult.error) {
     await service.from("profiles").delete().eq("id", userId);
     await service.auth.admin.deleteUser(userId);
@@ -104,13 +104,12 @@ export async function updateAdminAccount(formData: FormData): Promise<ActionResu
 
   const [{ data: authData, error: authError }, { data: oldProfile, error: oldProfileError }, { data: oldCafe, error: oldCafeError }] = await Promise.all([
     service.auth.admin.getUserById(userId),
-    service.from("profiles").select("full_name,email,role,is_active").eq("id", userId).maybeSingle(),
+    service.from("profiles").select("full_name,role,is_active").eq("id", userId).maybeSingle(),
     service.from("cafes").select("id").eq("partner_id", userId).maybeSingle(),
   ]);
   if (authError || !authData.user) return { ok: false, error: "Akun Auth tidak ditemukan." };
   if (oldProfileError || oldCafeError) return { ok: false, error: "Data akun lama belum dapat dibaca." };
   const serviceClient = service;
-  const authUser = authData.user;
   if (oldProfile?.role === "admin" && oldProfile.is_active === true && (selectedRole !== "admin" || !isActive)) {
     const { count, error } = await service.from("profiles").select("id", { count: "exact", head: true }).eq("role", "admin").eq("is_active", true);
     if (error || count === null || count <= 1) return { ok: false, error: "Admin aktif terakhir tidak dapat dinonaktifkan atau diturunkan rolenya." };
@@ -122,9 +121,9 @@ export async function updateAdminAccount(formData: FormData): Promise<ActionResu
       await serviceClient.from("profiles").delete().eq("id", userId);
       return;
     }
-    await serviceClient.from("profiles").upsert({ id: userId, full_name: oldProfile.full_name, email: oldProfile.email ?? authUser.email ?? null, role: oldProfile.role, is_active: oldProfile.is_active }, { onConflict: "id" });
+    await serviceClient.from("profiles").upsert({ id: userId, full_name: oldProfile.full_name, role: oldProfile.role, is_active: oldProfile.is_active }, { onConflict: "id" });
   }
-  const profileResult = await service.from("profiles").upsert({ id: userId, full_name: fullName, email: authData.user.email ?? oldProfile?.email ?? null, role: selectedRole, is_active: isActive }, { onConflict: "id" });
+  const profileResult = await service.from("profiles").upsert({ id: userId, full_name: fullName, role: selectedRole, is_active: isActive }, { onConflict: "id" });
   if (profileResult.error) return { ok: false, error: `Profil akun belum dapat diperbarui: ${profileResult.error.message}` };
 
   let cafeChanged = false;

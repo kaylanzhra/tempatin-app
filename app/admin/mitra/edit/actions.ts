@@ -57,7 +57,7 @@ export async function createAdminPartner(payload: NewAdminPartnerPayload) {
     await service.auth.admin.deleteUser(userId);
   };
 
-  const { error: profileError } = await service.from("profiles").upsert({ id: userId, full_name: payload.managerName.trim(), email: payload.email.trim(), role: "mitra", is_active: true });
+  const { error: profileError } = await service.from("profiles").upsert({ id: userId, full_name: payload.managerName.trim(), role: "mitra", is_active: true });
   if (profileError) { await cleanup(); return { ok: false, message: `Akun dibuat tetapi profil gagal disimpan: ${profileError.message}` }; }
   const { data: cafe, error: cafeError } = await service.from("cafes").insert({ partner_id: userId, name: payload.name.trim(), address: payload.address.trim(), description: payload.description.trim(), listing_status: payload.isPublished ? "active" : "inactive" }).select("id").single();
   if (cafeError || !cafe) { await cleanup(); return { ok: false, message: `Profil dibuat tetapi data kafe gagal disimpan: ${cafeError?.message ?? "kafe tidak tersedia"}` }; }
