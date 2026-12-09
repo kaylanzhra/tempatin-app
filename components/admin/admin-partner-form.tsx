@@ -11,7 +11,7 @@ import {
 } from "@/lib/admin/partner-data";
 import { registrationPasswordMinimum } from "@/lib/auth/registration";
 import styles from "./admin-partner-form.module.css";
-import { saveAdminPartner } from "@/app/admin/mitra/edit/actions";
+import { createAdminPartner, saveAdminPartner } from "@/app/admin/mitra/edit/actions";
 
 const facilities = [
   { id: "wifi", label: "Wi-Fi" },
@@ -231,11 +231,9 @@ export function AdminPartnerForm({
       return;
     }
 
-    if (mode === "create") {
-      setFeedback("Tambah mitra baru memerlukan akun mitra yang sudah dibuat di Supabase. Gunakan Edit setelah akun dan kafe tersedia.");
-      return;
-    }
-    const result = await saveAdminPartner({ partnerId: partnerId ?? "", accountId: values.linkedAccountId, name: values.name, address: values.address, description: values.description, openTime: values.openTime, closeTime: values.closeTime, capacity: Number(values.capacity), facilityIds: values.selectedFacilities, isPublished: values.isPublished });
+    const result = mode === "create"
+      ? await createAdminPartner({ name: values.name, address: values.address, description: values.description, openTime: values.openTime, closeTime: values.closeTime, capacity: Number(values.capacity), facilityIds: values.selectedFacilities, isPublished: values.isPublished, managerName: values.managerName, email: values.email, password })
+      : await saveAdminPartner({ partnerId: partnerId ?? "", accountId: values.linkedAccountId, name: values.name, address: values.address, description: values.description, openTime: values.openTime, closeTime: values.closeTime, capacity: Number(values.capacity), facilityIds: values.selectedFacilities, isPublished: values.isPublished });
     if (!result.ok) { setFeedback(result.message); return; }
     setFeedback(result.message);
     setPassword("");
@@ -244,7 +242,7 @@ export function AdminPartnerForm({
   }
 
   if (notFound) {
-    return <section className={styles.notFound} role="alert"><h1>Mitra tidak ditemukan</h1><p>Data mitra ini tidak tersedia di daftar simulasi.</p><Link href="/admin/mitra">Kembali ke Mitra</Link></section>;
+    return <section className={styles.notFound} role="alert"><h1>Mitra tidak ditemukan</h1><p>Data mitra ini tidak tersedia di Supabase.</p><Link href="/admin/mitra">Kembali ke Mitra</Link></section>;
   }
 
   return (

@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { MetricCard } from "@/components/admin/metric-card";
 import { PartnerActionPanel } from "@/components/admin/partner-action-panel";
-import { ReportsTable } from "@/components/admin/reports-table";
 import { ReservationChart } from "@/components/admin/reservation-chart";
 import styles from "@/components/admin/admin-dashboard.module.css";
 import { requireRole } from "@/lib/auth/guards";
@@ -49,8 +48,6 @@ async function AdminDashboardContent() {
             <ReservationChart data={data.reservations} />
             <PartnerActionPanel />
           </div>
-
-          <ReportsTable reports={data.reports} state={data.error ? "error" : "ready"} />
 
           <footer className={styles.footer}>
             <span>© 2026 Tempat.In · Ruang Admin</span>

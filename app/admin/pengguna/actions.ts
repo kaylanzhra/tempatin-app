@@ -77,7 +77,7 @@ export async function createAdminAccount(formData: FormData): Promise<ActionResu
     }
   }
 
-  const logResult = await insertAdminActivityLog(service, { actorId: admin.userId, targetUserId: userId, action: "Buat akun", objectLabel: `${fullName} · ${email}`, result: `${selectedRole} · ${isActive ? "Aktif" : "Nonaktif"}` });
+  const logResult = await insertAdminActivityLog(service, { actorId: admin.userId, targetUserId: userId, objectType: "profile", objectId: userId, action: "Buat akun", objectLabel: `${fullName} · ${email}`, result: `${selectedRole} · ${isActive ? "Aktif" : "Nonaktif"}` });
   if (logResult.error) {
     if (selectedRole === "mitra" && cafeId) await service.from("cafes").update({ partner_id: null }).eq("id", cafeId).eq("partner_id", userId);
     await service.from("profiles").delete().eq("id", userId);
@@ -146,7 +146,7 @@ export async function updateAdminAccount(formData: FormData): Promise<ActionResu
   }
 
   const changes = [oldProfile?.full_name !== fullName ? "nama diperbarui" : "", oldProfile?.role !== selectedRole ? `role diubah menjadi ${selectedRole}` : "", oldProfile?.is_active !== isActive ? `status menjadi ${isActive ? "Aktif" : "Nonaktif"}` : "", cafeChanged ? "relasi kafe diperbarui" : ""].filter(Boolean).join("; ") || "Data akun diperiksa tanpa perubahan.";
-  const logResult = await insertAdminActivityLog(service, { actorId: admin.userId, targetUserId: userId, action: "Perbarui akun", objectLabel: `${fullName} · ${authData.user.email ?? ""}`, result: changes });
+  const logResult = await insertAdminActivityLog(service, { actorId: admin.userId, targetUserId: userId, objectType: "profile", objectId: userId, action: "Perbarui akun", objectLabel: `${fullName} · ${authData.user.email ?? ""}`, result: changes });
   if (logResult.error) {
     if (cafeId && selectedRole === "mitra" && cafeId !== oldCafeId) await service.from("cafes").update({ partner_id: null }).eq("id", cafeId).eq("partner_id", userId);
     if (oldCafeId) await service.from("cafes").update({ partner_id: userId }).eq("id", oldCafeId).is("partner_id", null);

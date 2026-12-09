@@ -5,6 +5,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export type AdminActivityInput = {
   actorId: string;
   targetUserId?: string | null;
+  objectType?: string;
+  objectId?: string | null;
   action: string;
   objectLabel: string;
   result: string;
@@ -14,6 +16,8 @@ export async function insertAdminActivityLog(supabase: SupabaseClient, input: Ad
   return supabase.from("admin_activity_logs").insert({
     actor_id: input.actorId,
     target_user_id: input.targetUserId ?? null,
+    object_type: input.objectType ?? null,
+    object_id: input.objectId ?? null,
     action: input.action,
     object_label: input.objectLabel,
     result: input.result,
@@ -29,12 +33,59 @@ export type PersistentAdminActivityLog = {
   result: string;
 };
 
-export async function getPersistentAdminActivityLogs(supabase: SupabaseClient) {
-  const { data, error } = await supabase
+export type AdminActivityQuery = {
+  query?: string;
+  action?: string;
+  date?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+function dateRangeForJakarta(date: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const start = new Date(`${date}T00:00:00+07:00`);
+  if (Number.isNaN(start.getTime())) return null;
+  return { start: start.toISOString(), end: new Date(start.getTime() + 86400000).toISOString() };
+}
+
+export async function getPersistentAdminActivityLogs(
+  supabase: SupabaseClient,
+  query: AdminActivityQuery = {},
+) {
+  const pageSize = Math.min(Math.max(query.pageSize ?? 6, 1), 100);
+  const page = Math.max(query.page ?? 1, 1);
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+  let builder = supabase
     .from("admin_activity_logs")
-    .select("id,created_at,action,object_label,result,actor:profiles!admin_activity_logs_actor_id_fkey(full_name,email)")
-    .order("created_at", { ascending: false });
-  if (error) return { logs: [] as PersistentAdminActivityLog[], error: error.message };
+    .select("id,created_at,action,object_label,result,actor:profiles!admin_activity_logs_actor_id_fkey(full_name,email)", { count: "exact" });
+
+  if (query.action && query.action !== "Semua tindakan") builder = builder.eq("action", query.action);
+  const range = query.date ? dateRangeForJakarta(query.date) : null;
+  if (range) builder = builder.gte("created_at", range.start).lt("created_at", range.end);
+
+  const term = query.query?.trim();
+  if (term) {
+    const escaped = term.replace(/[%(),]/g, " ").trim();
+    if (escaped) {
+      const { data: actors, error: actorSearchError } = await supabase
+        .from("profiles")
+        .select("id")
+        .or(`full_name.ilike.%${escaped}%,email.ilike.%${escaped}%`)
+        .limit(100);
+      if (actorSearchError) return { logs: [] as PersistentAdminActivityLog[], total: 0, actions: [] as string[], error: actorSearchError.message };
+      const actorIds = (actors ?? []).map((actor) => actor.id);
+      const clauses = [`action.ilike.%${escaped}%`, `object_label.ilike.%${escaped}%`, `result.ilike.%${escaped}%`];
+      if (actorIds.length) clauses.push(`actor_id.in.(${actorIds.join(",")})`);
+      builder = builder.or(clauses.join(","));
+    }
+  }
+
+  const [{ data, error, count }, { data: actionRows, error: actionError }] = await Promise.all([
+    builder.order("created_at", { ascending: false }).range(from, to),
+    supabase.from("admin_activity_logs").select("action").order("action").limit(1000),
+  ]);
+  if (error || actionError) return { logs: [] as PersistentAdminActivityLog[], total: 0, actions: [] as string[], error: (error ?? actionError)?.message ?? "Log aktivitas belum dapat dimuat." };
 
   return {
     logs: (data ?? []).map((entry) => {
@@ -48,7 +99,8 @@ export async function getPersistentAdminActivityLogs(supabase: SupabaseClient) {
         result: entry.result,
       };
     }),
+    total: count ?? 0,
+    actions: [...new Set((actionRows ?? []).map((entry) => entry.action))],
     error: null,
   };
 }
-

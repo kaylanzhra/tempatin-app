@@ -14,11 +14,13 @@ export default async function AdminActivityLogPage() {
   const profile = await requireRole("admin", "/admin/log-aktivitas");
   const adminName = profile.fullName?.trim() || "Admin Tempat.In";
   const service = createAdminServiceClient();
-  const result = service ? await getPersistentAdminActivityLogs(service) : { logs: [], error: missingAdminConfigMessage() };
+  const result = service
+    ? await getPersistentAdminActivityLogs(service, { page: 1, pageSize: 6 })
+    : { logs: [], total: 0, actions: [], error: missingAdminConfigMessage() };
 
   return (
     <AdminShell adminName={adminName} currentPage="Log Aktivitas" currentPath="/admin/log-aktivitas" compact tabletDrawer showSimulationBadge={false}>
-      <ActivityLog initialLogs={result.logs} loadError={result.error} />
+      <ActivityLog initialLogs={result.logs} initialTotal={result.total} initialActions={result.actions} loadError={result.error} />
     </AdminShell>
   );
 }
